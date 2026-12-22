@@ -2,6 +2,12 @@
 
 What changes in each version of Koe, written for the people who use it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- On the site, the logo stays with you all the way down, and takes you back to the first screen from any section: it turns backwards, like a tape being rewound, instead of running the whole story in reverse. On a phone it steps aside while you read on, and comes back as soon as you head back up.
+
 ## [0.2.1] - 2026-12-22
 
 ### Added

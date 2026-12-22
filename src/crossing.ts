@@ -32,12 +32,14 @@ function makeNight() {
       show(front, 0)
       document.body.append(canvas)
     },
-    /** Moves the wave from one distance to another. */
+    /** Moves the wave from one distance to another, unless a newer move takes over. */
     sweep: (from: number, to: number, ms: number) =>
       new Promise<void>((resolve) => {
+        const mine = ++sweeps
         const start = performance.now()
         let last = start
         const step = (now: number) => {
+          if (mine !== sweeps) return resolve()
           const t = Math.min(1, Math.max(0, now - start) / ms)
           show(from + (to - from) * smooth(t), Math.max(0, now - last) / 1000)
           last = now
@@ -83,10 +85,12 @@ function place() {
 }
 
 let running: Animation[] = []
+let homing = false
+let sweeps = 0
 let leaving = false
 let giveUp: ReturnType<typeof setTimeout> | undefined
-function animate(el: Element, frames: Keyframe[]) {
-  const one = el.animate(frames, { duration: FLIGHT, easing: MOVE, fill: 'both' })
+function animate(el: Element, frames: Keyframe[], duration = FLIGHT) {
+  const one = el.animate(frames, { duration, easing: MOVE, fill: 'both' })
   running.push(one)
   return one.finished
 }
@@ -118,12 +122,50 @@ export async function arrive() {
   clear()
 }
 
-async function leave(href: string) {
-  leaving = true
+/** Puts the big logo in the middle of the page, already drawn. */
+function raise() {
+  running.forEach((one) => one.cancel())
+  running = []
   html.classList.add('crossing')
   intro.getAnimations().forEach((one) => one.cancel())
   intro.style.display = 'block'
   document.body.append(intro)
+}
+
+/** Back to the first screen without running the whole story backwards: the logo rewinds it. It leaves its corner turning
+ *  backwards, the voice goes back into it, and it turns on to its place in the header while the first screen opens. */
+export async function goHome(jump: () => void) {
+  if (leaving || homing) return
+  homing = true
+  html.classList.add('homing') // its places are measured at rest
+  raise()
+  const middle = { transform: 'translate(0px, 0px) scale(1)' }
+  const from = place()!
+  void animate(from.mark, [{ opacity: 0 }, { opacity: 0 }])
+  const flight = animate(intro, [{ transform: from.move }, middle], 560)
+  // each piece turns around the logo's own middle, so the turn does not bend the flight
+  const reel = [...intro.children].map((piece) => {
+    const one = piece.animate({ rotate: ['0deg', '-720deg'] }, { duration: 1360, easing: 'cubic-bezier(0.5, 0, 0.3, 1)' })
+    running.push(one)
+    return one.finished
+  })
+  const made = await Promise.race([getNight(), wait(250)])
+  made?.put(beyond())
+  // settled, not all: a link to the docs may take the logo and the wave over
+  await Promise.allSettled([flight, made?.sweep(beyond(), 0, 500)])
+  if (!leaving) {
+    jump()
+    html.classList.remove('away')
+    await Promise.allSettled([...reel, animate(intro, [middle, { transform: place()!.move }], 720), made?.sweep(0, beyond(), 800)])
+  }
+  homing = false
+  html.classList.remove('homing')
+  clear()
+}
+
+async function leave(href: string) {
+  leaving = true
+  raise()
   // the next page starts to load while this one closes
   document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href }))
   const home = place()
@@ -157,7 +199,7 @@ const crosses = (target: EventTarget | null) => {
 }
 // The night is made ready as soon as a link to the other side is pointed at.
 for (const type of ['pointerover', 'pointerdown', 'focusin']) {
-  addEventListener(type, (event) => void (!reduced.matches && crosses(event.target) && getNight()), { passive: true })
+  addEventListener(type, (event) => void (!reduced.matches && (crosses(event.target) || (event.target as Element).closest?.('.away .stay')) && getNight()), { passive: true })
 }
 addEventListener('click', (event) => {
   const link = crosses(event.target)
