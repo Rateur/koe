@@ -1,6 +1,6 @@
 import './style.css'
 import skill from '../plugins/koe/skills/koe/SKILL.md?raw'
-import { arrive } from './crossing'
+import { arrive, goHome } from './crossing'
 import { copy } from './lib/copy'
 import { facts, fill, pageLang, words, type Key, type Lang } from './lib/i18n'
 import { PROMPT_COLS, parts, say, stripsHtml, type Part } from './lib/page'
@@ -98,6 +98,20 @@ function renderStrips() {
 renderStrips()
 html.classList.add('js')
 strips.removeAttribute('tabindex') // nothing left to scroll in it
+
+// The logo stays in its corner once the header leaves (style.css, .away), and leads back to the first screen at once.
+new IntersectionObserver(([{ isIntersecting }]) => html.classList.toggle('away', !isIntersecting), { rootMargin: '-45px 0px 0px' }).observe($('.corner'))
+$('.brand').addEventListener('click', (event) => {
+  if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  const jump = () => {
+    history.pushState(null, '', location.pathname + location.search) // a step back returns to the section
+    scrollTo({ top: 0, behavior: 'instant' })
+  }
+  if (scrollY < innerHeight / 2) scrollTo({ top: 0, behavior: moves() ? 'smooth' : 'instant' })
+  else if (moves()) void goHome(jump)
+  else jump()
+})
 
 // A link to a section jumps there at once, behind a short crossfade: scrolling would run the whole story past you.
 for (const link of all<HTMLAnchorElement>('a[href^="#"]')) {
@@ -527,7 +541,8 @@ function listen(T: number, y: number, dt: number) {
   const [who, to] = whoSpeaks(T, y)
   turn = who === 'logo' ? -1 : 1
   // While the page opens the voice first speaks from the logo, then drifts to its place.
-  const a = !moves() ? 1 : 1 - Math.exp(-(sound.front < 9 ? 3 * soft((sound.front - 0.7) / 2) : 3.2) * dt)
+  // After a jump it is there already.
+  const a = !moves() || Math.abs(y - lastY) > 2 * vh ? 1 : 1 - Math.exp(-(sound.front < 9 ? 3 * soft((sound.front - 0.7) / 2) : 3.2) * dt)
   if (who !== speaker) {
     // someone else speaks: this one falls silent first
     sound.level -= sound.level * (!moves() ? 1 : 1 - Math.exp(-7 * dt))
@@ -590,16 +605,18 @@ function tick(now: number) {
     state.feed += dt * 0.9 * awake
     feeding = true
   }
+  const gone = g.y - lastY
+  if (Math.abs(gone) > 1) html.classList.toggle('upward', gone < 0 || gone > 2 * geom.vh)
   const a = 1 - Math.exp(-6.5 * dt)
   const goal = reduced ? stillT(g.Texact) : g.Texact
   const prevT = smoothT
   // a jump by link goes straight there: it does not play the story it skips
-  smoothT = reduced || Math.abs(g.y - lastY) > 2 * geom.vh ? goal : smoothT + (goal - smoothT) * a
+  smoothT = reduced || Math.abs(gone) > 2 * geom.vh ? goal : smoothT + (goal - smoothT) * a
   if (Math.abs(smoothT - goal) < 0.0004) smoothT = goal
   const prevFoot = footK
   // the hero leans towards the pointer, with the same delay as everything else
   for (const axis of ['x', 'y'] as const) state.pointer[axis] += (pointer[axis] - state.pointer[axis]) * a
-  footK = reduced ? g.footTarget : footK + (g.footTarget - footK) * a
+  footK = reduced || Math.abs(gone) > 2 * geom.vh ? g.footTarget : footK + (g.footTarget - footK) * a
   if (Math.abs(footK - g.footTarget) < 0.0005) footK = g.footTarget
 
   storyDom(smoothT)
@@ -652,6 +669,10 @@ function tick(now: number) {
       }
     }
   }
+  // the logo in the corner is dark on the warm grounds
+  const { zone } = sound
+  const at = (section: { docTop: number; h: number }) => g.y + 38 > section.docTop && g.y + 38 < section.docTop + section.h
+  html.classList.toggle('on-warm', voice ? zone.warm > 0.5 && zone.edge > 0.04 && zone.top < 38 && zone.bottom > 38 : at(geom.council) || at(geom.install))
   lastY = g.y
   dirty = false
   if (moving || feeding || sounding) raf = requestAnimationFrame(tick)

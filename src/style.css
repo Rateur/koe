@@ -92,11 +92,12 @@ html:not(.speaks) .install { background: linear-gradient(in oklab 160deg, var(--
 
 /* Top bar */
 .top {
-  position: absolute; z-index: 2; top: 0; left: 0; right: 0;
+  position: absolute; z-index: auto; top: 0; left: 0; right: 0;
   display: flex; justify-content: space-between; align-items: center;
   padding: 16px var(--gutter);
   font-size: 14px; font-weight: 450;
 }
+.brand, .corner { position: relative; z-index: 2; }
 .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 8px 0; margin: -8px 0; }
 .brand .mark { width: 24px; height: auto; overflow: visible; }
 .mark-bar { fill: var(--braise); }
@@ -104,8 +105,30 @@ html:not(.speaks) .install { background: linear-gradient(in oklab 160deg, var(--
   font-family: 'Hiragino Sans', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic', 'Meiryo', sans-serif;
   font-variation-settings: normal; font-size: 13px;
 }
-.corner { display: flex; gap: 24px; }
+.corner { display: flex; gap: 24px; margin-left: auto; }
 .corner a { padding: 12px 0; }
+
+/* The home page's logo never leaves. Once the header is gone it waits alone in the margin, and takes you back to the first
+   screen. This site is a tape: when you head back up, or after a jump (main.ts, upward), it turns backwards, like a reel
+   about to rewind. Turned halfway round, it looks the same. */
+.js .stay {
+  position: fixed; top: 16px; left: calc(var(--gutter) - 10px); height: 45px; margin: 0; padding: 0 10px;
+  transition: translate 0.5s var(--out), scale 0.3s var(--out), opacity 0.2s ease, color 0.3s ease;
+}
+.stay .mark { flex: none; transition: rotate 0.9s cubic-bezier(0.34, 1.45, 0.5, 1); }
+.stay .mark-bar { transition: fill 0.3s ease; }
+.stay > span { transition: opacity 0.2s ease; }
+.away .stay { width: 44px; border-radius: 50%; translate: calc((-44px - var(--gutter)) / 2 + 10px) 0; }
+.away .stay > span { opacity: 0; pointer-events: none; }
+.away .stay .mark { filter: drop-shadow(0 0 3px rgb(2 6 14 / 0.5)); }
+.away.upward .stay .mark, .away .stay:focus-visible .mark { rotate: -180deg; }
+@media (hover: hover) and (pointer: fine) { .away .stay:hover { scale: 1.2; } .away .stay:hover .mark { rotate: -180deg; } }
+.away .stay:active { scale: 0.92; }
+/* it is measured at rest while it flies (src/crossing.ts) */
+.homing .stay, .homing .stay .mark { transition: none; }
+.away.on-warm .stay { color: var(--encre); }
+.away.on-warm .stay .mark { filter: none; }
+.away.on-warm .stay .mark-bar { fill: var(--craie); }
 
 /* A link's line is drawn under it as you point at it. */
 .corner a, .foot-cols nav a, .textlink {
@@ -512,6 +535,12 @@ html:not(.has3d) .prompt { padding-top: 8vh; }
   :root { --right: 0px; --big: 10vw; --strip-h: 20px; --strip-gap: 3px; --strip-font: 11.4px; }
   body { font-size: 16px; }
   .top { padding: 16px; }
+  /* no margin wide enough here: the logo leaves while you read on, and comes back turning as soon as you head back up */
+  .js .stay { left: 6px; }
+  .away .stay { translate: -4px -10px; }
+  .away:not(.upward) .stay:not(:focus-visible) { opacity: 0; scale: 0.4; pointer-events: none; }
+  /* the words that pass under it go out of focus */
+  .away .stay::before { content: ''; position: absolute; z-index: -1; inset: 0; backdrop-filter: blur(7px); mask-image: radial-gradient(closest-side, #000 50%, transparent); }
   .corner { gap: 16px; }
   .corner .wide { display: none; }
   .hero-copy { padding: 84px 16px 0; }
