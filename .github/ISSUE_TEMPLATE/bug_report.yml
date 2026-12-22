@@ -1,0 +1,58 @@
+name: Bug report
+description: Koe doesn't install, doesn't start, or something on the site is broken.
+labels: ["bug", "needs triage"]
+body:
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: Before you report
+      options:
+        - label: I looked at the [troubleshooting page](https://koe.rateur.fr/docs/troubleshooting/) and searched the open and closed issues.
+          required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where it happens
+      options:
+        - Installing or updating Koe
+        - Using Koe once it's installed
+        - The council
+        - The site or its docs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what did you expect instead? Copy the error message if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Customize, then Plugins
+        2. Add the marketplace Rateur/koe
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App and version
+      description: For Koe, the app you use it in, with its version if you can find it (`claude --version` in Claude Code). For the site, your browser and your device.
+      placeholder: "Claude Code 2.1.310 on Windows 11, or Safari on an iPhone 15"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Koe version
+      description: In Claude Code, `claude plugin list` shows it. Elsewhere, say roughly when you installed Koe.
+      placeholder: "0.2.0"
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot or a short video helps. Issues are public, so hide what is private.

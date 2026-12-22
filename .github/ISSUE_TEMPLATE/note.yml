@@ -1,0 +1,58 @@
+name: Koe got my note wrong
+description: It lost a detail, made one up, misread a word or asked the wrong question.
+labels: ["bug", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks. A real note helps Koe more than anything else. You can write in French or in English.
+
+        This page is public: replace names, companies, addresses and anything else you wouldn't say in front of strangers. "Mrs Garnier" can become "Mrs X".
+  - type: textarea
+    id: note
+    attributes:
+      label: Your voice note
+      description: As the dictation wrote it, with the hesitations and the misheard words. Add your answers if Koe asked you questions.
+    validations:
+      required: true
+  - type: textarea
+    id: prompt
+    attributes:
+      label: The prompt Koe wrote
+      description: Paste the whole block. If Koe wrote no prompt, paste what it answered.
+      render: xml
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What is missing, wrong or too much. One sentence can be enough.
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: Where you used Koe
+      options:
+        - Claude on the web
+        - Claude's desktop app
+        - Claude's phone app
+        - Claude Code
+        - From koe.rateur.fr, without installing it
+        - Another app or agent
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Koe version
+      description: In Claude Code, `claude plugin list` shows it. Elsewhere, say roughly when you installed Koe.
+      placeholder: "0.2.0"
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send
+      options:
+        - label: I removed the private details, from the note and from the prompt.
+          required: true

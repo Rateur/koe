@@ -17,6 +17,9 @@ updates:
       # shortcut: typescript-eslint doesn't support TypeScript 7 yet; remove when it does.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # its major follows .node-version: raise both together
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

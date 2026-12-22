@@ -10,7 +10,7 @@
   },
   "icon": "./.claude-plugin/icon.png",
   "homepage": "https://koe.rateur.fr",
-  "documentationUrl": "https://github.com/Rateur/koe#readme",
+  "documentationUrl": "https://koe.rateur.fr/docs/",
   "supportUrl": "mailto:contact@rateur.fr",
   "repository": "https://github.com/Rateur/koe",
   "license": "MIT",

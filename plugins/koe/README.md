@@ -21,7 +21,7 @@ Start with "koe", or say "turn this into a prompt" ("transforme ça en prompt" i
 - "koe: checkout broke after the Next.js upgrade, Stripe throws an error, I want a plan before any change"
 - "koe, interview me: I'd like to organise a team offsite but nothing is decided yet"
 
-Not sure about an idea? Say "koe council" ("koe conseil" in French) and describe it. One agent argues for it, another against it, and three more look at it as an architect, a thinker, a salesperson or another job it touches. You decide, then Koe writes the prompt. Each seat is a separate agent, so a council takes several minutes and uses much more of your plan than a prompt does; "koe council, quick" keeps only the two sides.
+Not sure about an idea? Say "koe council" ("koe conseil" in French) and describe it. One agent argues for it, another against it, and three more look at it as an architect, a thinker, a salesperson or another job it touches. You decide, then Koe writes the prompt. In Claude Code or Cowork, each seat is a separate agent, so a council takes several minutes and uses much more of your plan than a prompt does; in a plain chat, one Claude plays them all. "koe council, quick" keeps only the two sides.
 
 ## Privacy
 
