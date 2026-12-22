@@ -11,11 +11,13 @@ const fr = {
   switchLangLabel: 'Read this page in English',
 
   heroSpeech: 'Raconte ton projet en vrac.',
-  heroFrame: 'Claude reçoit un prompt cadré.',
+  heroFrame: 'Claude reçoit un prompt cadré.',
   heroLede: 'Koe est un skill gratuit pour Claude. Il range ta note vocale et te demande ce qui manque avant d’écrire.',
   heroInstall: 'Installer Koe',
   heroTry: 'Essayer sans installer',
-  noteWords: 'note vocale de {words} mots',
+  noteWords: '{words} mots dictés, une onde par mot.',
+  hush: 'Arrêter les animations',
+  unhush: 'Relancer les animations',
 
   storyLabel: 'Ce que Koe fait de ta note',
   step1Title: 'D’abord, tu parles.',
@@ -39,7 +41,7 @@ const fr = {
   copyPrompt: 'Copier le prompt',
   copiedPrompt: 'Copié. Colle-le où tu veux.',
   prompt: `<context>
-Je développe seul, le soir et sans budget, une application web pour l’équipe U11 du club de foot de mon fils, l’US Ivry [entendu : « l’usine ivre »]. Chaque samedi, savoir qui emmène qui au match est compliqué : tout passe par un groupe WhatsApp de quarante parents, et les infos se perdent. Je connais un peu JavaScript.
+Je développe, le soir et sans budget, une application web pour l’équipe U11 du club de foot de mon fils, l’US Ivry [entendu : « l’usine ivre »]. Chaque samedi, savoir qui emmène qui au match est compliqué : tout passe par un groupe WhatsApp de quarante parents, et les infos se perdent. Je connais un peu JavaScript.
 </context>
 
 <task>
@@ -59,6 +61,19 @@ Un plan par étapes jusqu’à septembre. Après le plan, ajoute ce à quoi je n
 </output_format>`,
   launch: 'Je le lance ici, ou tu le copies dans une nouvelle conversation ou une autre IA ?',
 
+  councilTitle: 'Et si ton idée ne tenait pas ?',
+  councilLine: 'Dis « koe conseil » : avant d’écrire, Koe réunit cinq agents. L’un défend ton idée, un autre l’attaque, trois la jugent depuis leur métier.',
+  councilIdea: '« Je veux vendre l’appli 15 euros par mois aux clubs. Je suis sûr qu’ils vont payer. »',
+  councilFor: 'Pour',
+  councilAgainst: 'Contre',
+  councilForHtml: '<li>Le besoin est large : <a href="https://www.bevolt.com/fr-fr/automobile/actualites/voitures-electriques/216286-volkswagen-veut-aider-le-foot-amateur-a-passer-a-lelectrique/">94 % des 2 100 clubs interrogés en 2024</a> dépendent de la voiture des joueurs ou de leurs parents.</li><li>Ton prix ne choque pas : un outil de gestion de club coûte 396 euros par an pour 100 membres.</li>',
+  councilAgainstHtml: '<li><a href="https://paperjam.lu/article/coolrool-appli-covoiturage-spo">Une appli le fait déjà</a>, gratuite pour les familles : un sponsor paie à leur place.</li><li>Le bazar tombe sur les parents et le coach, mais tu envoies la facture au club.</li>',
+  councilSeatsHtml: '<div><dt>Le commercial</dt><dd>Le coach dira oui, le trésorier du club dira non.</dd></div><div><dt>L’utilisateur</dt><dd>Si trois parents sur douze n’ouvrent pas l’appli, la liste est fausse et tout repart sur WhatsApp.</dd></div><div><dt>L’avocat</dt><dd>Ni GPS ni adresse des enfants : un point de rendez-vous suffit.</dd></div>',
+  councilTestTitle: 'À tester d’abord',
+  councilTest: 'Cette semaine, sans rien coder, demande au président de ton club : « Vous signez 180 euros pour la saison prochaine ? »',
+  councilAsk: 'Tu gardes, tu changes ou tu laisses tomber ? Dis-le et j’écris le prompt.',
+  councilNote: 'Extrait d’un vrai conseil, lancé sur une idée inventée. Pour réunir le tien, installe Koe. Dans Claude Code, chaque voix est un agent à part, qui peut chercher sur le web : un conseil consomme bien plus de ton forfait qu’un prompt. Sans agents, un seul Claude joue toutes les voix.',
+
   tryTitle: 'Essaie sans installer',
   hint: 'Sur ordi : Win + H, ou deux fois Fn sur Mac.',
   noteLabel: 'Touche le micro de ton clavier et parle.',
@@ -74,7 +89,7 @@ Un plan par étapes jusqu’à septembre. Après le plan, ajoute ce à quoi je n
   empty: 'Dicte ta note d’abord.',
 
   proofTitle: 'Testé à l’aveugle',
-  proofCap: 'Chaque case est un duel : {notes} notes écrites pour le test, {passes} passages chacune. Un Claude répond à la note brute, un autre au prompt de Koe v2, la version publiée. Un juge note les deux réponses sur 10 sans savoir laquelle vient de Koe. Chaque côté pouvait poser des questions d’abord.',
+  proofCap: 'Chaque marque est un duel : {notes} notes écrites pour le test, {passes} passages chacune. Un Claude répond à la note brute, un autre au prompt de Koe v2, la version publiée. Un juge note les deux réponses sur 10 sans savoir laquelle vient de Koe. Chaque côté pouvait poser des questions d’abord.',
   duelsLabel: '{runs} duels à l’aveugle : {koe} pour Koe, {ties} égalités, {raw} pour la note brute. Koe a posé ses questions dans {koeAsked} duels et les a tous gagnés.',
   koeWinsHtml: '<b>{koe}</b> pour Koe',
   tiesHtml: '<b>{ties}</b> égalités',
@@ -100,7 +115,7 @@ Un plan par étapes jusqu’à septembre. Après le plan, ajoute ce à quoi je n
   tabCode: 'Claude Code',
   paidStepsHtml: '<ol><li>Dans Claude, ouvre <strong>Personnaliser</strong>, puis <strong>Plugins</strong>.</li><li>Clique sur <strong>Ajouter</strong>, puis <strong>Ajouter une place de marché</strong>.</li><li>Colle <code>Rateur/koe</code>.</li><li>Dans <strong>Découvrir</strong>, ajoute Koe.</li></ol>',
   freeStepsHtml: '<ol><li>Télécharge koe.zip.</li><li>Active l’exécution de code dans <strong>Paramètres</strong>, <strong>Capacités</strong>.</li><li>Ouvre <strong>Personnaliser</strong>, <strong>Compétences</strong>, puis <strong>+</strong>.</li><li>Choisis <strong>Télécharger une compétence</strong>, puis koe.zip.</li></ol>',
-  codeStepsHtml: '<ol><li>Dans Claude Code, colle la commande.</li><li>Pour dicter, lance <code>/voice</code>, puis commence par <code>/koe</code>.</li></ol>',
+  codeStepsHtml: '<ol><li>Dans Claude Code, colle la commande.</li><li>Dans <code>/config</code>, choisis le français : sinon, la dictée écoute en anglais.</li><li>Pour dicter, lance <code>/voice</code>, puis commence par <code>/koe</code>.</li></ol>',
   download: 'Télécharger koe.zip',
   copy: 'Copier',
   copiedShort: 'Copié',
@@ -138,19 +153,21 @@ const en: Words = {
   heroLede: 'Koe is a free skill for Claude. It tidies your voice note and asks what’s missing before it writes.',
   heroInstall: 'Install Koe',
   heroTry: 'Try without installing',
-  noteWords: 'a {words}-word voice note',
+  noteWords: '{words} words dictated, one wave each.',
+  hush: 'Stop the animations',
+  unhush: 'Restart the animations',
 
   storyLabel: 'What Koe does with your note',
   step1Title: 'First, you talk.',
   step1Line: 'For as long as you like.',
-  step2Title: 'Then Koe strikes the noise.',
+  step2Title: 'Then Koe strikes out the noise.',
   step2Line: 'When you correct yourself, the correction wins.',
   step3Title: 'Next it asks what’s missing.',
   step3Line: 'Three questions at most. You answer out loud.',
   step4Title: 'Last, Claude gets the frame.',
   step4Line: 'Every line comes from your note or your answers.',
   stepCount: 'stage {n}/4',
-  struckCount: 'struck: {n}',
+  struckCount: 'struck out: {n}',
   you: 'you',
   toCheck: 'to check: US Ivry',
   fixed: 'US Ivry',
@@ -162,7 +179,7 @@ const en: Words = {
   copyPrompt: 'Copy the prompt',
   copiedPrompt: 'Copied. Paste it anywhere.',
   prompt: `<context>
-I’m building a web app on my own, in the evenings and with no budget, for the under-11 team at my son’s soccer club, US Ivry [heard: "us ivory"]. Every Saturday, working out who drives who to the game is hard: it all goes through a WhatsApp group of forty parents, and things get lost. I know a bit of JavaScript.
+I’m building a web app, in the evenings and with no budget, for the under-11 team at my son’s soccer club, US Ivry [heard: "us ivory"]. Every Saturday, working out who drives who to the game is hard: it all goes through a WhatsApp group of forty parents, and things get lost. I know a bit of JavaScript.
 </context>
 
 <task>
@@ -182,6 +199,19 @@ A step-by-step plan up to September. After the plan, add what I haven’t though
 </output_format>`,
   launch: 'Shall I run it here, or will you copy it into a new chat or another AI?',
 
+  councilTitle: 'What if your idea doesn’t hold up?',
+  councilLine: 'Say “koe council” and Koe calls in five agents before it writes. One defends your idea, one attacks it, three look at it from the jobs it touches.',
+  councilIdea: '“I want to sell the app to clubs for 15 euros a month. I’m sure they’ll pay.”',
+  councilFor: 'For',
+  councilAgainst: 'Against',
+  councilForHtml: '<li>The need is widespread: <a href="https://www.bevolt.com/fr-fr/automobile/actualites/voitures-electriques/216286-volkswagen-veut-aider-le-foot-amateur-a-passer-a-lelectrique/">94% of the 2,100 French clubs surveyed in 2024</a> rely on players’ or parents’ cars.</li><li>Your price isn’t out of line: a club management tool costs 396 euros a year for 100 members.</li>',
+  councilAgainstHtml: '<li><a href="https://paperjam.lu/article/coolrool-appli-covoiturage-spo">An app already does it</a>, free for families: a sponsor pays instead.</li><li>The chaos lands on parents and coaches, but you send the bill to the club.</li>',
+  councilSeatsHtml: '<div><dt>Salesperson</dt><dd>The coach will say yes, the club’s treasurer will say no.</dd></div><div><dt>User</dt><dd>If three parents out of twelve don’t open the app, the list is wrong and it all goes back to WhatsApp.</dd></div><div><dt>Lawyer</dt><dd>No GPS and no children’s addresses: a meeting point is enough.</dd></div>',
+  councilTestTitle: 'Test first',
+  councilTest: 'This week, without writing any code, ask your club’s president: “Will you sign for 180 euros next season?”',
+  councilAsk: 'Keep it, change it or drop it? Tell me and I’ll write the prompt.',
+  councilNote: 'From a real council, run on a made-up idea. To run yours, install Koe. In Claude Code, each voice is a separate agent that can search the web, so a council uses much more of your plan than a prompt does. Without agents, one Claude plays every voice.',
+
   tryTitle: 'Try it without installing',
   hint: 'On a computer: Win + H, or Fn twice on a Mac.',
   noteLabel: 'Tap your keyboard’s mic and talk.',
@@ -197,7 +227,7 @@ A step-by-step plan up to September. After the plan, add what I haven’t though
   empty: 'Dictate your note first.',
 
   proofTitle: 'Tested blind',
-  proofCap: 'Each cell is one run: {notes} notes written for the test, {passes} runs each. One Claude answers the raw note, another answers the prompt from Koe v2, the released version. A judge scores both answers out of 10 without knowing which one is Koe’s. Either side could ask questions first.',
+  proofCap: 'Each mark is one run: {notes} notes written for the test, {passes} runs each. One Claude answers the raw note, another answers the prompt from Koe v2, the released version. A judge scores both answers out of 10 without knowing which one is Koe’s. Either side could ask questions first.',
   duelsLabel: '{runs} blind runs: {koe} for Koe, {ties} ties, {raw} for the raw note. Koe asked its questions in {koeAsked} runs and won all of them.',
   koeWinsHtml: '<b>{koe}</b> for Koe',
   tiesHtml: '<b>{ties}</b> ties',
@@ -223,7 +253,7 @@ A step-by-step plan up to September. After the plan, add what I haven’t though
   tabCode: 'Claude Code',
   paidStepsHtml: '<ol><li>In Claude, open <strong>Customize</strong>, then <strong>Plugins</strong>.</li><li>Click <strong>Add</strong>, then <strong>Add marketplace</strong>.</li><li>Paste <code>Rateur/koe</code>.</li><li>In <strong>Discover</strong>, add Koe.</li></ol>',
   freeStepsHtml: '<ol><li>Download koe.zip.</li><li>Turn on code execution in <strong>Settings</strong>, <strong>Capabilities</strong>.</li><li>Open <strong>Customize</strong>, <strong>Skills</strong>, then <strong>+</strong>.</li><li>Choose <strong>Upload a skill</strong>, then koe.zip.</li></ol>',
-  codeStepsHtml: '<ol><li>In Claude Code, paste the command.</li><li>To dictate, run <code>/voice</code>, then start with <code>/koe</code>.</li></ol>',
+  codeStepsHtml: '<ol><li>In Claude Code, paste the command.</li><li>To dictate in another language than English, set it in <code>/config</code>.</li><li>To dictate, run <code>/voice</code>, then start with <code>/koe</code>.</li></ol>',
   download: 'Download koe.zip',
   copy: 'Copy',
   copiedShort: 'Copied',

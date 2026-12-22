@@ -10,7 +10,7 @@
   <p><b>English</b> · <a href="README.fr.md">Français</a></p>
 </div>
 
-![A dictated note about a project, with its "so basically" and "um" struck out, next to the start of the structured prompt Koe makes from it](.github/assets/koe-en.png)
+![A dictated note about a project, with its "so basically" and "um" struck out, next to the start of the structured prompt Koe makes from it](.github/assets/koe-en.jpg)
 
 Koe is a free skill for Claude. Talk through what you want for as long as you like, hesitations and corrections included, and Koe turns it into a structured prompt: the context first, then your material, the task, your requirements with their reasons, and the format you want. When the result depends on something only you know, it first asks up to three short questions you can answer out loud. It never carries out the request until you say so.
 

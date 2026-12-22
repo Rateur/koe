@@ -47,20 +47,15 @@ export function parseMonologue(src) {
   return spans.filter((s) => s.text.length)
 }
 
-export function plainMonologue(src) {
-  return src.replace(/~~(.+?)~~/g, '$1').replace(/\?\?(.+?)\?\?/g, '$1')
-}
-
-// Atlas A: the whole printed tape as one long line, cut into rows. Channel R is ink, G is graphite.
+// Atlas A: the whole printed tape as one long line, cut into rows. Channel R is ink.
 // t is the distance along that long line in atlas pixels; the shader turns t into a row and a column.
-export function buildPrint({ spans, facts, answer, questions, phone }) {
+export function buildPrint({ spans, facts, answer, phone }) {
   const rowH = phone ? 64 : 128
   const atlasW = phone ? 2048 : 4096
   const pad = phone ? 16 : 32
   const rowLen = atlasW - pad * 2
   const size = rowH * 0.4
   const casual = `${size}px KoeCasual`
-  const mono = `${(size * 0.86).toFixed(1)}px KoeMono`
   const meas = document.createElement('canvas').getContext('2d')
   const width = (text, font) => {
     meas.font = font
@@ -76,7 +71,7 @@ export function buildPrint({ spans, facts, answer, questions, phone }) {
   const spanAt = []
   for (const s of spans) {
     const w = width(s.text, casual)
-    runs.push({ t, text: s.text, font: casual, ch: 'ink' })
+    runs.push({ t, text: s.text })
     pieces.push({ kind: s.kind, t0: t, t1: t + w, text: s.text })
     spanAt.push({ from: raw.length, t, text: s.text })
     raw += s.text
@@ -97,20 +92,8 @@ export function buildPrint({ spans, facts, answer, questions, phone }) {
 
   const answerW = width(answer, casual)
   const ansPiece = { kind: 'answer', t0: t, t1: t + answerW + rowH * 0.9, text: answer }
-  runs.push({ t: t + rowH * 0.45, text: answer, font: casual, ch: 'ink' })
+  runs.push({ t: t + rowH * 0.45, text: answer })
   t = ansPiece.t1 + rowH
-
-  const tabs = questions.map((q, i) => {
-    const label = `${i + 1}/3`
-    const t0 = t
-    const lw = width(label, mono)
-    const gap = size * 0.9
-    runs.push({ t: t0 + rowH * 0.4, text: label, font: mono, ch: 'gra' })
-    runs.push({ t: t0 + rowH * 0.4 + lw + gap, text: q, font: mono, ch: 'ink' })
-    const t1 = t0 + rowH * 0.8 + lw + gap + width(q, mono)
-    t = t1 + rowH
-    return { kind: 'tab', t0, t1, text: q }
-  })
 
   const total = t
   const rows = Math.ceil(total / rowLen)
@@ -130,19 +113,18 @@ export function buildPrint({ spans, facts, answer, questions, phone }) {
     ctx.beginPath()
     ctx.rect(0, r * rowH, atlasW, rowH)
     ctx.clip()
+    ctx.font = casual
+    ctx.fillStyle = '#ff0000'
     for (const run of runs) {
-      const w = width(run.text, run.font)
-      if (run.t > to || run.t + w < from) continue
-      ctx.font = run.font
-      ctx.fillStyle = run.ch === 'ink' ? '#ff0000' : '#00ff00'
+      if (run.t > to || run.t + width(run.text, casual) < from) continue
       ctx.fillText(run.text, run.t - r * rowLen + pad, r * rowH + base)
     }
     ctx.restore()
   }
 
   return {
-    canvas, rowH, atlasW, atlasH, pad, rowLen, size, casual, mono, base,
-    pieces, ansPiece, tabs, factT, textEnd, total, width,
+    canvas, rowH, atlasW, atlasH, pad, rowLen, size, casual, base,
+    pieces, ansPiece, factT, textEnd, total, width,
   }
 }
 
@@ -233,25 +215,3 @@ export function buildLines(lines, phone, ratio) {
   return { canvas, rowH, atlasW, atlasH, charW, lenPx: lines.map((l) => (l.text.length + 1) * charW) }
 }
 
-// The visitor's own words on the blank strip above the try box.
-export function makeLive(phone) {
-  const rowH = phone ? 64 : 128
-  const canvas = document.createElement('canvas')
-  canvas.width = phone ? 1024 : 2048
-  canvas.height = rowH
-  const ctx = canvas.getContext('2d')
-  const size = rowH * 0.4
-  function draw(text, lenPx) {
-    ctx.fillStyle = '#000'
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-    ctx.font = `${size}px KoeCasual`
-    ctx.textBaseline = 'alphabetic'
-    ctx.fillStyle = '#ff0000'
-    const room = Math.min(canvas.width, lenPx) - size * 1.2
-    let shown = text.replace(/\s+/g, ' ').trim()
-    while (shown.length && ctx.measureText(shown).width > room) shown = shown.slice(1)
-    if (shown.length < text.trim().length) shown = '…' + shown.slice(1)
-    ctx.fillText(shown, size * 0.6, rowH * 0.635)
-  }
-  return { canvas, draw, rowH }
-}

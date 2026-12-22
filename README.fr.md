@@ -10,7 +10,7 @@
   <p><a href="README.md">English</a> · <b>Français</b></p>
 </div>
 
-![Une note dictée sur un projet, avec ses « bon alors en gros » et ses « euh » rayés, à côté du début du prompt structuré que Koe en tire](.github/assets/koe-fr.png)
+![Une note dictée sur un projet, avec ses « bon alors en gros » et ses « euh » rayés, à côté du début du prompt structuré que Koe en tire](.github/assets/koe-fr.jpg)
 
 Koe est un skill gratuit pour Claude. Raconte ce que tu veux aussi longtemps que tu veux, hésitations et corrections comprises : Koe en fait un prompt structuré, avec le contexte d’abord, puis ce que tu fournis, la tâche, tes exigences et leurs raisons, et le format voulu. Quand le résultat dépend de quelque chose que toi seul sais, il te pose d’abord jusqu’à trois questions courtes, auxquelles tu réponds à voix haute. Il ne lance rien tant que tu ne l’as pas dit.
 
