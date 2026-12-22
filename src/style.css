@@ -71,12 +71,14 @@ section:focus { outline: none; }
 
 /* The voice, then the 3D tape, then the page. */
 /* 100vw counts the scrollbar, as innerWidth does: one drawn pixel stays one pixel of the page */
-.voice, .world { position: fixed; inset: 0; width: 100vw; height: 100%; z-index: 0; pointer-events: none; }
+.voice, .world, .night { position: fixed; inset: 0; width: 100vw; height: 100%; z-index: 0; pointer-events: none; }
 /* A canvas is black until something is drawn in it: main.ts lets it in with its first picture. */
 .voice, .world { opacity: 0; }
 .voice { transition: opacity 0.3s ease; }
 .speaks .voice { opacity: 1; }
 main, .top, .foot { position: relative; z-index: 1; }
+/* Between the home page and the docs: a night with a hole in it, which closes on the logo and opens from it (src/crossing.ts) */
+.night { z-index: 5; mask-image: radial-gradient(circle at var(--middle) 50%, transparent calc(var(--hole) - 16vh), #000 var(--hole)); }
 
 /* Until then, and without WebGL, the same light standing still. */
 .hero::before {
@@ -95,7 +97,7 @@ html:not(.speaks) .install { background: linear-gradient(in oklab 160deg, var(--
   padding: 16px var(--gutter);
   font-size: 14px; font-weight: 450;
 }
-.brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; padding: 8px 0; margin: -8px 0; }
 .brand .mark { width: 24px; height: auto; overflow: visible; }
 .mark-bar { fill: var(--braise); }
 .brand .kanji {
@@ -326,7 +328,7 @@ html:lang(en) .council { --long: 3.65; }
   position: relative; padding: 16vh var(--gutter) 20vh;
   display: grid; grid-template-columns: var(--right) 1fr; align-items: start;
 }
-.try h2, .proof h2, .install h2, .council h2 { font-size: var(--big); }
+.try h2, .proof h2, .install h2, .council h2, .support h2 { font-size: var(--big); }
 .try-head { padding-right: 32px; }
 .try-head .hint { margin-top: 16px; font-size: var(--said); color: var(--brume); max-width: 18em; }
 .try-box { max-width: 720px; width: 100%; }
@@ -458,6 +460,20 @@ html.js .cmd button { display: inline-flex; }
 }
 .after { margin-top: 40px; max-width: 36em; }
 
+/* Support: one more voice. The ways to help are strips of the same tape, and each one sends its wave. */
+.support { position: relative; display: grid; grid-template-columns: var(--right) 1fr; align-items: center; padding: 16vh var(--gutter) 18vh; }
+.support-say { padding-right: 32px; }
+.support-line { margin: 20px 0 32px; max-width: 24em; font-size: var(--said); line-height: 1.45; text-wrap: pretty; font-variation-settings: 'CASL' 1, 'MONO' 0; }
+.support .primary { gap: 12px; }
+.star { width: 20px; height: 20px; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.asks { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; justify-items: start; }
+.asks li:nth-child(2) { margin-left: 5vw; }
+.asks li:nth-child(3) { margin-left: 2vw; }
+.asks a { display: block; max-width: 33em; padding: 18px 26px 20px; background: var(--bande); color: var(--encre); box-shadow: var(--cut); text-decoration: none; transition: translate 0.45s var(--out); }
+.asks b { display: block; font-size: clamp(19px, 1.6vw, 26px); font-weight: 700; line-height: 1.3; }
+.asks span { display: block; margin-top: 4px; font-size: 17px; color: var(--graphite); text-wrap: pretty; }
+@media (hover: hover) and (pointer: fine) { .asks a:hover { translate: 10px 0; transition-duration: 0.15s; } .asks a:hover b { text-decoration: underline; text-underline-offset: 4px; } }
+
 /* Footer: the voice goes back into the logo */
 .foot { padding: 12vh var(--gutter) 40px; }
 .mark-scene { display: grid; grid-template-columns: var(--right) 1fr; align-items: center; min-height: 76vh; }
@@ -497,6 +513,7 @@ html:not(.has3d) .prompt { padding-top: 8vh; }
   body { font-size: 16px; }
   .top { padding: 16px; }
   .corner { gap: 16px; }
+  .corner .wide { display: none; }
   .hero-copy { padding: 84px 16px 0; }
   h1 { font-size: 9.8vw; }
   h1 .frame { margin-top: 0.1em; }
@@ -559,6 +576,8 @@ html:not(.has3d) .prompt { padding-top: 8vh; }
   .tabs [role='tab'] { padding: 12px min(9px, 1.6vw) 13px; font-size: min(14.5px, 3.9vw); }
   .cmd { min-height: 76px; gap: 16px; padding: 14px 14px 14px 18px; }
   .cmd code { font-size: 16px; }
+  .support { grid-template-columns: 1fr; gap: 44px; padding: 14vh 16px; }
+  .asks li:nth-child(n) { margin-left: 0; }
   .foot { padding: 10vh 16px 84px; }
   .mark-scene { grid-template-columns: 1fr; min-height: 0; gap: 9vh; }
   .mark-slot { width: 78vw; margin: 8vh auto 0 4vw; }

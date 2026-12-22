@@ -1,5 +1,7 @@
 import './style.css'
 import skill from '../plugins/koe/skills/koe/SKILL.md?raw'
+import { arrive } from './crossing'
+import { copy } from './lib/copy'
 import { facts, fill, pageLang, words, type Key, type Lang } from './lib/i18n'
 import { PROMPT_COLS, parts, say, stripsHtml, type Part } from './lib/page'
 import { claudeLink, escapeHtml, handoff, skillBody, wrapPrompt, type PromptLine } from './lib/prompt'
@@ -39,6 +41,8 @@ if (lang !== 'fr') {
   for (const el of all('[data-part]')) el.innerHTML = built[el.dataset.part as Part]
 }
 const otherLang: Lang = lang === 'fr' ? 'en' : 'fr'
+// The docs have an address of their own in each language.
+if (lang !== 'fr') for (const link of all<HTMLAnchorElement>('a[href^="/fr/docs/"]')) link.href = link.getAttribute('href')!.slice(3)
 for (const link of all<HTMLAnchorElement>('.lang')) {
   link.href = `?lang=${otherLang}`
   link.hreflang = otherLang
@@ -57,7 +61,7 @@ function splitTitle(el: HTMLElement) {
   el.innerHTML = `<span class="sr">${escapeHtml(text)}</span><span aria-hidden="true">${spoken.join(' ')}</span>`
   el.classList.add('say')
 }
-all('.st-title, .council h2, .try h2, .proof h2, .install h2').forEach(splitTitle)
+all('.st-title, .council h2, .try h2, .proof h2, .install h2, .support h2').forEach(splitTitle)
 // The first line is speech: its letters swell with the waves that pass behind it. The second one never moves: it is the frame.
 splitTitle($('h1 .speech'))
 for (const word of all('h1 .speech .w')) word.innerHTML = [...word.textContent!].map((letter) => `<span>${escapeHtml(letter)}</span>`).join('')
@@ -111,29 +115,6 @@ for (const link of all<HTMLAnchorElement>('a[href^="#"]')) {
 }
 
 // Copying
-
-// shortcut: execCommand is deprecated, but in-app browsers (TikTok, Instagram) often block the Clipboard API; drop it once they allow it.
-function copyBySelection(text: string): boolean {
-  const area = document.createElement('textarea')
-  area.value = text
-  area.readOnly = true
-  area.style.cssText = 'position: fixed; top: 0; opacity: 0'
-  document.body.append(area)
-  area.select()
-  area.setSelectionRange(0, text.length)
-  const copied = document.execCommand('copy')
-  area.remove()
-  return copied
-}
-
-async function copy(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    return copyBySelection(text)
-  }
-}
 
 for (const button of all<HTMLButtonElement>('[data-copy]')) {
   button.addEventListener('click', async () => {
@@ -236,6 +217,19 @@ new IntersectionObserver(
   },
   { threshold: 0.6 },
 ).observe(page)
+
+// Each way to help is a voice: they speak in turn while they are on screen, and the one you point at answers.
+const asks = all('.asks a')
+let chorus = 0
+let nextVoice = 0
+new IntersectionObserver(
+  ([{ isIntersecting }]) => {
+    clearInterval(chorus)
+    if (isIntersecting) chorus = window.setInterval(() => sayFrom(asks[nextVoice++ % asks.length], 0.35), 1300)
+  },
+  { threshold: 0.4 },
+).observe($('.asks'))
+for (const ask of asks) ask.addEventListener('pointerenter', () => sayFrom(ask, 0.35))
 
 // Install: one tab per way in. Without JavaScript the three show one after the other.
 
@@ -412,7 +406,7 @@ function measure() {
   geom.council = slot($('.council'), y)
   geom.against = slot($('.side.against'), y)
   geom.install = slot($('.install'), y)
-  geom.words = wordBoxes('h1 .w, h1 .frame, .lede, .hero .textlink, .try .w, .hint, .statement', y)
+  geom.words = wordBoxes('h1 .w, h1 .frame, .lede, .hero .textlink, .try .w, .hint, .support .w, .support-line, .statement', y)
   geom.stageWords = [1, 2, 3, 4].map((n) => wordBoxes(`[data-step="${n}"] .w, [data-step="${n}"] .st-line, [data-step="${n}"] .answer`, -stage.getBoundingClientRect().top))
   geom.stripPx = parseFloat(getComputedStyle(strips).lineHeight)
   geom.stripFont = parseFloat(getComputedStyle(strips).fontSize)
@@ -451,6 +445,8 @@ const sound: VoiceState = {
 }
 try {
   voice = createVoice($<HTMLCanvasElement>('.voice'), t.monologue.replace(/~~|\?\?/g, ''), phone)
+  // Coming from the docs to a section, the voice waits under the cover with the rest of the page (src/crossing.ts).
+  if (html.classList.contains('crossing') && location.hash) $('.voice').style.zIndex = '0'
 } catch (error) {
   console.warn(error) // the page keeps its CSS backgrounds
 }
@@ -791,7 +787,8 @@ function fallback() {
 // Koe's bar: what is on the first screen shows as the first wave reaches it, while the logo glides to its place.
 
 const FIRST_WAVE = 1.5 // screen heights a second
-const PATIENCE = 2500 // ms from the start of the visit: past that the page opens anyway, and the tape joins in when it can
+// ms from the start of the visit, less for who comes back from the docs: past that the page opens anyway, and the tape joins in when it can
+const PATIENCE = html.classList.contains('crossing') ? 1400 : 2500
 let openedAt = 0 // 0: no opening, Infinity: the logo is waiting
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -801,6 +798,7 @@ const drawn = Promise.allSettled(all('.intro div').flatMap((el) => el.getAnimati
 async function openPage(tape: Promise<unknown>) {
   const intro = $('.intro')
   // Not when the page comes back further down, nor when the styles gave up waiting for this code (index.html).
+  if (html.classList.contains('crossing') && location.hash) return arrive() // from the docs, straight to a section
   if (!html.classList.contains('opening') || scrollY > 100 || performance.now() > 3800) {
     html.classList.remove('opening')
     return intro.remove()
