@@ -21,6 +21,7 @@
     "@types/node": "^24.19.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
+    "marked": "^18.4.4",
     "three": "^0.187.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",

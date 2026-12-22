@@ -14,62 +14,14 @@
     <meta property="og:image" content="https://koe.rateur.fr/og.jpg" />
     <meta property="og:url" content="https://koe.rateur.fr/" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script>
-      // The logo opens the page, once a visit: not on a reload or a step back, on a link to a section, when the other language
-      // brought us here, or in a tab nobody is looking at.
-      try {
-        const fresh = performance.getEntriesByType('navigation')[0]?.type === 'navigate'
-        const inside = document.referrer && new URL(document.referrer).origin === location.origin
-        if (fresh && !inside && !location.hash && !document.hidden) document.documentElement.classList.add('opening')
-      } catch {}
-    </script>
-    <style>
-      /* Drawn from this file, before any other arrives: a tilde is spoken, Koe's bar strikes its middle out, and that is the
-         logo. main.ts then sends the voice out of the bar and the logo to its place in the header.
-         Each piece is a window that slides while its content slides back: only the graphics chip works, so the drawing
-         stays smooth whatever the page is busy with. */
-      html { background: #0a1424; }
-      .intro { display: none; position: fixed; z-index: 6; left: 50%; top: 50%; width: min(38vmin, 300px); aspect-ratio: 724 / 590; translate: -50% -50%; pointer-events: none; }
-      .opening .intro { display: block; }
-      .intro div, .intro svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .intro .window { overflow: hidden; }
-      /* one property at a time: the build's minifier turns an "animation" without a name into none */
-      .intro .window, .intro .window > div { animation-duration: 0.5s; animation-delay: 0.05s; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); animation-fill-mode: both; }
-      .intro .tilde { animation-name: koe-left; }
-      .intro .tilde > div { animation-name: koe-right; }
-      .intro .bar, .intro .bar > div, .intro .middle, .intro .middle > div { animation-duration: 0.45s; animation-delay: 0.5s; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
-      .intro .bar { animation-name: koe-right; }
-      .intro .bar > div { animation-name: koe-left; }
-      .intro .middle { animation-name: koe-off; }
-      .intro .middle > div { animation-name: koe-back; }
-      @keyframes koe-left { from { transform: translateX(-100%); } }
-      @keyframes koe-right { from { transform: translateX(100%); } }
-      @keyframes koe-off { to { transform: translateX(-100%); } }
-      @keyframes koe-back { to { transform: translateX(100%); } }
-      /* The page is painted underneath: covered, not hidden. The voice shows above the cover, the logo above the voice. */
-      .cover { display: none; }
-      .opening .cover { display: block; position: fixed; inset: 0; z-index: 4; background: #0a1424; }
-      .opening .voice { z-index: 5; }
-      /* Should the script never run, or the computer be too busy to run it, all three leave by themselves. The graphics chip
-         moves them, so nothing can hold it up; a "visibility" or a "forwards" there would wait for the page. */
-      .opening .cover, .opening .voice, .opening .intro { animation: koe-lift 0.01s 4s both; }
-      @keyframes koe-lift { from { transform: none; } to { transform: translateY(-200vh); } }
-      @media (prefers-reduced-motion: reduce) { .intro div { animation-duration: 0s !important; animation-delay: 0s !important; } }
-    </style>
+    <!--opening-head-->
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <!-- Behind the page: the voice (src/scene/voice.ts), then the 3D tape (src/scene/world.js), which lands on the page's own text. -->
     <canvas class="voice" aria-hidden="true"></canvas>
     <canvas class="world" aria-hidden="true"></canvas>
-    <div class="cover" aria-hidden="true"></div>
-    <div class="intro" aria-hidden="true">
-      <div class="window tilde"><div>
-        <svg viewBox="150 217 724 590"><path fill="#f5f2ec" d="M502.76 368L471.29 313.49A192 192 0 0 0 169.25 273.72A64 64 0 0 0 169.25 364.23A64 64 0 0 0 259.76 364.23A64 64 0 0 1 353.74 368ZM521.24 656L552.71 710.51A192 192 0 0 0 854.75 750.28A64 64 0 0 0 854.75 659.77A64 64 0 0 0 764.24 659.77A64 64 0 0 1 670.26 656Z" /></svg>
-        <div class="window middle"><div><svg viewBox="150 217 724 590"><path fill="#f5f2ec" d="M352 366A64 64 0 0 1 360.43 377.49L522.4 658H672A64 64 0 0 1 663.57 646.51L501.6 366Z" /></svg></div></div>
-      </div></div>
-      <div class="window bar"><div><svg viewBox="150 217 724 590"><linearGradient id="heat"><stop stop-color="#ffb27a" /><stop offset="0.5" stop-color="#ff9152" /><stop offset="1" stop-color="#ec4a28" /></linearGradient><path fill="url(#heat)" d="M292 432H732A80 80 0 0 1 732 592H292A80 80 0 0 1 292 432Z" /></svg></div></div>
-    </div>
+    <!--opening-body-->
 
     <!-- A wave while the page speaks, Koe's bar once it is silent. -->
     <button class="hush" type="button" data-i18n-label="hush" hidden>
@@ -83,6 +35,8 @@
       </a>
       <nav class="corner">
         <a href="#installer" data-i18n="navInstall"></a>
+        <a href="/fr/docs/" data-i18n="navDocs"></a>
+        <a class="wide" href="#soutenir" data-i18n="navSupport"></a>
         <a class="lang" href="?lang=en" hreflang="en" data-i18n="switchLang" data-i18n-label="switchLangLabel"></a>
       </nav>
     </header>
@@ -177,7 +131,7 @@
         <div class="try-box">
           <div class="page">
             <label for="note" data-i18n="noteLabel"></label>
-            <textarea id="note" rows="6" data-i18n-placeholder="notePlaceholder" spellcheck="true"></textarea>
+            <textarea id="note" rows="6" data-i18n-placeholder="notePlaceholder" spellcheck="false"></textarea>
             <div class="try-actions">
               <a class="primary" id="open" href="https://claude.ai/new" target="_blank" rel="noopener" data-i18n="openClaude"></a>
               <button class="secondary" type="button" id="copy-note" data-i18n="copyOther"></button>
@@ -212,18 +166,18 @@
       <section class="install" id="installer" aria-labelledby="install-title">
         <h2 id="install-title" data-i18n="installTitle"></h2>
         <div class="tabs" role="tablist" hidden>
-          <button type="button" role="tab" id="tab-paid" aria-controls="panel-paid" aria-selected="true" data-i18n="tabPaid"></button>
-          <button type="button" role="tab" id="tab-free" aria-controls="panel-free" aria-selected="false" tabindex="-1" data-i18n="tabFree"></button>
+          <button type="button" role="tab" id="tab-app" aria-controls="panel-app" aria-selected="true" data-i18n="tabApp"></button>
+          <button type="button" role="tab" id="tab-zip" aria-controls="panel-zip" aria-selected="false" tabindex="-1" data-i18n="tabZip"></button>
           <button type="button" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1" data-i18n="tabCode"></button>
         </div>
-        <div class="panel" role="tabpanel" id="panel-paid" aria-labelledby="tab-paid">
-          <h3 class="panel-name" data-i18n="tabPaid"></h3>
-          <div class="steps-list" data-i18n-html="paidStepsHtml"></div>
+        <div class="panel" role="tabpanel" id="panel-app" aria-labelledby="tab-app">
+          <h3 class="panel-name" data-i18n="tabApp"></h3>
+          <div class="steps-list" data-i18n-html="appStepsHtml"></div>
           <div class="cmd"><code>Rateur/koe</code><button type="button" data-copy="Rateur/koe" data-i18n="copy"></button></div>
         </div>
-        <div class="panel" role="tabpanel" id="panel-free" aria-labelledby="tab-free">
-          <h3 class="panel-name" data-i18n="tabFree"></h3>
-          <div class="steps-list" data-i18n-html="freeStepsHtml"></div>
+        <div class="panel" role="tabpanel" id="panel-zip" aria-labelledby="tab-zip">
+          <h3 class="panel-name" data-i18n="tabZip"></h3>
+          <div class="steps-list" data-i18n-html="zipStepsHtml"></div>
           <div class="cmd file"><code>koe.zip</code><a href="https://github.com/Rateur/koe/releases/latest/download/koe.zip" download data-i18n="download"></a></div>
         </div>
         <div class="panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code">
@@ -232,6 +186,22 @@
           <div class="cmd"><code>/plugin install koe --marketplace Rateur/koe</code><button type="button" data-copy="/plugin install koe --marketplace Rateur/koe" data-i18n="copy"></button></div>
         </div>
         <p class="after" data-i18n-html="afterInstallHtml"></p>
+      </section>
+
+      <section class="support" id="soutenir" aria-labelledby="support-title">
+        <div class="support-say">
+          <h2 id="support-title" data-i18n="supportTitle"></h2>
+          <p class="support-line" data-i18n="supportLine"></p>
+          <a class="primary" href="https://github.com/Rateur/koe">
+            <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z" /></svg>
+            <span data-i18n="supportStar"></span>
+          </a>
+        </div>
+        <ul class="asks">
+          <li><a href="https://github.com/Rateur/koe/issues/new?template=note.yml"><b data-i18n="askNote"></b><span data-i18n="askNoteLine"></span></a></li>
+          <li><a href="https://github.com/Rateur/koe/discussions"><b data-i18n="askIdea"></b><span data-i18n="askIdeaLine"></span></a></li>
+          <li><a href="/fr/docs/contributing/"><b data-i18n="askCode"></b><span data-i18n="askCodeLine"></span></a></li>
+        </ul>
       </section>
     </main>
 
@@ -250,7 +220,8 @@
       <div class="foot-cols">
         <nav class="col" data-i18n-label="linksLabel">
           <a href="https://github.com/Rateur/koe" data-i18n="navSource"></a>
-          <a href="https://github.com/Rateur/koe#readme" data-i18n="navReadme"></a>
+          <a href="/fr/docs/" data-i18n="navReadme"></a>
+          <a href="/fr/docs/contributing/" data-i18n="navHelp"></a>
           <a href="https://github.com/Rateur/koe/blob/main/LICENSE" data-i18n="navLicense"></a>
           <a class="lang" href="?lang=en" hreflang="en" data-i18n="switchLang" data-i18n-label="switchLangLabel"></a>
         </nav>
