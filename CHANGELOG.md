@@ -2,6 +2,27 @@
 
 What changes in each version of Koe, written for the people who use it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-22
+
+### Added
+
+- The council: say "koe council" and one agent argues for your idea, another argues against it, and three more look at it from the jobs it touches, such as architect, thinker or salesperson. You get the reasons on each side and what to test first, you decide, and Koe writes the prompt. "Quick" keeps only the two sides, and you can name a job of your own.
+
+### Changed
+
+- The site has one living background from top to bottom: a grainy gradient where every wave is a word of the dictated note. The waves leave the logo when the page opens, flatten into straight lines as Koe strikes out the noise, split into a warm and a cold side for the council, answer what you write in the box, and go back into the logo at the end. One button stops everything that moves by itself.
+- A new section of the site shows a council at work.
+
+### Fixed
+
+- On the site, the links at the top of the page (logo, Install, the other language) work with a mouse and with a finger.
+- On the site, the example prompt no longer says something the note doesn't.
+
+### Known limits
+
+- A council takes several minutes and uses much more of your plan than a prompt does, because each seat is a separate agent. Its agents may search the web, so details of your idea can end up in a search.
+- With `koe.zip` or `npx skills add`, the council uses the agents your app already has, or one Claude that plays every seat.
+
 ## [0.1.3] - 2026-11-23
 
 ### Fixed
@@ -56,7 +77,8 @@ The first version.
 - From about 580 words, a note no longer fits in the link that opens Claude from the site, so Claude opens empty. The site copies your note first: paste it.
 - Installing from the Claude phone app hasn't been checked. Install from a computer, and Koe then works on your phone.
 
-[Unreleased]: https://github.com/Rateur/koe/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/Rateur/koe/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Rateur/koe/releases/tag/v0.2.0
 [0.1.3]: https://github.com/Rateur/koe/releases/tag/v0.1.3
 [0.1.2]: https://github.com/Rateur/koe/releases/tag/v0.1.2
 [0.1.1]: https://github.com/Rateur/koe/releases/tag/v0.1.1

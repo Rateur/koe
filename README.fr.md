@@ -10,12 +10,12 @@
   <p><a href="README.md">English</a> · <b>Français</b></p>
 </div>
 
-![Une note dictée sur un projet, avec ses « bon alors en gros » et ses « euh » rayés, à côté du début du prompt structuré que Koe en tire](.github/assets/koe-fr.png)
+![Une note dictée sur un projet, avec ses « bon alors en gros » et ses « euh » rayés, à côté du début du prompt structuré que Koe en tire](.github/assets/koe-fr.jpg)
 
 Koe est un skill gratuit pour Claude. Raconte ce que tu veux aussi longtemps que tu veux, hésitations et corrections comprises : Koe en fait un prompt structuré, avec le contexte d’abord, puis ce que tu fournis, la tâche, tes exigences et leurs raisons, et le format voulu. Quand le résultat dépend de quelque chose que toi seul sais, il te pose d’abord jusqu’à trois questions courtes, auxquelles tu réponds à voix haute. Il ne lance rien tant que tu ne l’as pas dit.
 
 > [!NOTE]
-> Koe en est à ses débuts. La version 0.1.0 transforme une note vocale en prompt XML, pose jusqu’à trois questions quand il manque ce que toi seul sais, signale les mots que la dictée a pu mal entendre et laisse des emplacements pour ce que tu colleras. Suis le dépôt (Custom → Releases) pour être prévenu des nouvelles versions.
+> Koe en est à ses débuts. Il transforme une note vocale en prompt XML, pose jusqu’à trois questions quand il manque ce que toi seul sais, signale les mots que la dictée a pu mal entendre et laisse des emplacements pour ce que tu colleras. Suis le dépôt (Custom → Releases) pour être prévenu des nouvelles versions.
 
 ## Installer
 
@@ -43,11 +43,11 @@ npx skills add Rateur/koe
 
 ### Sans rien installer
 
-Dicte dans la zone de [koe.rateur.fr](https://koe.rateur.fr). Elle ouvre Claude avec les consignes de Koe et ta note, ou les copie pour une autre conversation.
+Dicte dans la zone de [koe.rateur.fr](https://koe.rateur.fr). Elle ouvre Claude avec les consignes de Koe et ta note, ou les copie pour une autre conversation. Le conseil, lui, demande que Koe soit installé.
 
 ## Utiliser
 
-Commence par « koe », ou dis « transforme ça en prompt », puis parle. Dans Claude Code, tape `/koe` et dicte avec `/voice`. Par exemple :
+Commence par « koe », ou dis « transforme ça en prompt », puis parle. Dans Claude Code, tape `/koe` et dicte avec `/voice` (choisis d’abord le français dans `/config`, sinon la dictée écoute en anglais). Par exemple :
 
 - « koe : j’ai un entretien téléphonique jeudi chez Decathlon, aide-moi à me préparer »
 - « transforme ça en prompt : réponds à Mme Garnier pour sa facture en retard, poli mais ferme »
@@ -55,6 +55,16 @@ Commence par « koe », ou dis « transforme ça en prompt », puis parle. Dans 
 - « koe, interviewe-moi : j’aimerais organiser un séminaire d’équipe mais rien n’est décidé »
 
 Le prompt arrive dans un seul bloc de code, qui se copie d’un geste, suivi d’une question : je le lance ici, ou tu le copies dans une nouvelle conversation ou une autre IA ? [references/examples.md](plugins/koe/skills/koe/references/examples.md) montre quatre notes et leurs prompts.
+
+### Réunir le conseil
+
+Tu hésites sur une idée ? Dis « koe conseil » et raconte-la. Un agent la défend, un autre l’attaque, et trois autres la regardent depuis les métiers qu’elle touche le plus : architecte, penseur, commercial, utilisateur, trésorier, artisan ou gardien. Aucun ne voit la réponse des autres ni ne sait de quel côté tu penches. Tu reçois les raisons de chaque camp, le point où ils se contredisent et ce qu’il faut tester d’abord. Tu décides, puis Koe écrit le prompt.
+
+- « koe conseil : je veux vendre une appli aux clubs de foot, 15 euros par mois »
+- « koe conseil, avec un avocat : j’aimerais louer mon appart pendant que je voyage »
+- « koe conseil, en petit : est-ce que je passe le site sur Next.js ? » ne garde que les deux camps
+
+Chaque voix est un agent à part, donc un conseil prend plusieurs minutes et consomme bien plus de ton forfait qu’un prompt. Dans une conversation Claude sans agents, un seul Claude joue toutes les voix l’une après l’autre, ce qui les rend moins indépendantes. Toutes les voix viennent du même modèle : le conseil te montre des objections, il ne prouve pas qui a raison.
 
 ## Ce que Koe garde, et ce qu’il ajoute
 
@@ -68,7 +78,7 @@ Les règles suivent [les conseils de prompting publiés par Anthropic](https://p
 
 ## Confidentialité
 
-Koe n’est que des consignes : il ne lance aucun script, ne fait aucune requête réseau et ne collecte rien. Le site n’a ni cookie ni mesure d’audience, et ta note ne quitte la page que si tu l’ouvres dans Claude ou la copies.
+Koe n’est que des consignes : il ne lance aucun script et ne collecte rien. Les agents du conseil cherchent parfois sur le web pour vérifier un fait, et des détails de ton idée peuvent alors se retrouver dans une recherche. Le site n’a ni cookie ni mesure d’audience, et ta note ne quitte la page que si tu l’ouvres dans Claude ou la copies.
 
 ## Contribuer
 

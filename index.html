@@ -5,24 +5,80 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title data-i18n="title"></title>
     <meta name="description" data-i18n-content="description" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#E6E2DA" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0A1424" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/recursive-koe.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content="Koe" />
     <meta property="og:description" data-i18n-content="description" />
-    <meta property="og:image" content="https://koe.rateur.fr/og.png" />
+    <meta property="og:image" content="https://koe.rateur.fr/og.jpg" />
     <meta property="og:url" content="https://koe.rateur.fr/" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // The logo opens the page, once a visit: not on a reload or a step back, on a link to a section, when the other language
+      // brought us here, or in a tab nobody is looking at.
+      try {
+        const fresh = performance.getEntriesByType('navigation')[0]?.type === 'navigate'
+        const inside = document.referrer && new URL(document.referrer).origin === location.origin
+        if (fresh && !inside && !location.hash && !document.hidden) document.documentElement.classList.add('opening')
+      } catch {}
+    </script>
+    <style>
+      /* Drawn from this file, before any other arrives: a tilde is spoken, Koe's bar strikes its middle out, and that is the
+         logo. main.ts then sends the voice out of the bar and the logo to its place in the header.
+         Each piece is a window that slides while its content slides back: only the graphics chip works, so the drawing
+         stays smooth whatever the page is busy with. */
+      html { background: #0a1424; }
+      .intro { display: none; position: fixed; z-index: 6; left: 50%; top: 50%; width: min(38vmin, 300px); aspect-ratio: 724 / 590; translate: -50% -50%; pointer-events: none; }
+      .opening .intro { display: block; }
+      .intro div, .intro svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .intro .window { overflow: hidden; }
+      /* one property at a time: the build's minifier turns an "animation" without a name into none */
+      .intro .window, .intro .window > div { animation-duration: 0.5s; animation-delay: 0.05s; animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1); animation-fill-mode: both; }
+      .intro .tilde { animation-name: koe-left; }
+      .intro .tilde > div { animation-name: koe-right; }
+      .intro .bar, .intro .bar > div, .intro .middle, .intro .middle > div { animation-duration: 0.45s; animation-delay: 0.5s; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+      .intro .bar { animation-name: koe-right; }
+      .intro .bar > div { animation-name: koe-left; }
+      .intro .middle { animation-name: koe-off; }
+      .intro .middle > div { animation-name: koe-back; }
+      @keyframes koe-left { from { transform: translateX(-100%); } }
+      @keyframes koe-right { from { transform: translateX(100%); } }
+      @keyframes koe-off { to { transform: translateX(-100%); } }
+      @keyframes koe-back { to { transform: translateX(100%); } }
+      /* The page is painted underneath: covered, not hidden. The voice shows above the cover, the logo above the voice. */
+      .cover { display: none; }
+      .opening .cover { display: block; position: fixed; inset: 0; z-index: 4; background: #0a1424; }
+      .opening .voice { z-index: 5; }
+      /* Should the script never run, or the computer be too busy to run it, all three leave by themselves. The graphics chip
+         moves them, so nothing can hold it up; a "visibility" or a "forwards" there would wait for the page. */
+      .opening .cover, .opening .voice, .opening .intro { animation: koe-lift 0.01s 4s both; }
+      @keyframes koe-lift { from { transform: none; } to { transform: translateY(-200vh); } }
+      @media (prefers-reduced-motion: reduce) { .intro div { animation-duration: 0s !important; animation-delay: 0s !important; } }
+    </style>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
-    <!-- The 3D tape (src/scene/) is drawn behind the page and lands on the page's own text. -->
+    <!-- Behind the page: the voice (src/scene/voice.ts), then the 3D tape (src/scene/world.js), which lands on the page's own text. -->
+    <canvas class="voice" aria-hidden="true"></canvas>
     <canvas class="world" aria-hidden="true"></canvas>
+    <div class="cover" aria-hidden="true"></div>
+    <div class="intro" aria-hidden="true">
+      <div class="window tilde"><div>
+        <svg viewBox="150 217 724 590"><path fill="#f5f2ec" d="M502.76 368L471.29 313.49A192 192 0 0 0 169.25 273.72A64 64 0 0 0 169.25 364.23A64 64 0 0 0 259.76 364.23A64 64 0 0 1 353.74 368ZM521.24 656L552.71 710.51A192 192 0 0 0 854.75 750.28A64 64 0 0 0 854.75 659.77A64 64 0 0 0 764.24 659.77A64 64 0 0 1 670.26 656Z" /></svg>
+        <div class="window middle"><div><svg viewBox="150 217 724 590"><path fill="#f5f2ec" d="M352 366A64 64 0 0 1 360.43 377.49L522.4 658H672A64 64 0 0 1 663.57 646.51L501.6 366Z" /></svg></div></div>
+      </div></div>
+      <div class="window bar"><div><svg viewBox="150 217 724 590"><linearGradient id="heat"><stop stop-color="#ffb27a" /><stop offset="0.5" stop-color="#ff9152" /><stop offset="1" stop-color="#ec4a28" /></linearGradient><path fill="url(#heat)" d="M292 432H732A80 80 0 0 1 732 592H292A80 80 0 0 1 292 432Z" /></svg></div></div>
+    </div>
+
+    <!-- A wave while the page speaks, Koe's bar once it is silent. -->
+    <button class="hush" type="button" data-i18n-label="hush" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="hush-wave" d="M4 14.5C6 7.5 9.5 7.5 12 12S18 16.5 20 9.5" /><path class="hush-bar" d="M5 12H19" /></svg>
+    </button>
 
     <header class="top">
       <a class="brand" href="/" data-i18n-label="homeLabel">
-        <svg class="mark" viewBox="150 217 724 590" aria-hidden="true"><path fill="currentColor" d="M292 432H732A80 80 0 0 1 732 592H292A80 80 0 0 1 292 432ZM502.76 368L471.29 313.49A192 192 0 0 0 169.25 273.72A64 64 0 0 0 169.25 364.23A64 64 0 0 0 259.76 364.23A64 64 0 0 1 353.74 368ZM521.24 656L552.71 710.51A192 192 0 0 0 854.75 750.28A64 64 0 0 0 854.75 659.77A64 64 0 0 0 764.24 659.77A64 64 0 0 1 670.26 656Z" /></svg>
+        <svg class="mark" viewBox="150 217 724 590" aria-hidden="true"><path fill="currentColor" d="M502.76 368L471.29 313.49A192 192 0 0 0 169.25 273.72A64 64 0 0 0 169.25 364.23A64 64 0 0 0 259.76 364.23A64 64 0 0 1 353.74 368ZM521.24 656L552.71 710.51A192 192 0 0 0 854.75 750.28A64 64 0 0 0 854.75 659.77A64 64 0 0 0 764.24 659.77A64 64 0 0 1 670.26 656Z" /><path class="mark-bar" d="M292 432H732A80 80 0 0 1 732 592H292A80 80 0 0 1 292 432Z" /></svg>
         <span>koe</span><span class="kanji" lang="ja">声</span>
       </a>
       <nav class="corner">
@@ -36,13 +92,15 @@
         <picture class="hero-still" hidden><source data-srcset="/images/still-hero-phone.webp" media="(max-width: 760px)" /><img data-src="/images/still-hero.webp" alt="" width="1440" height="900" /></picture>
         <div class="hero-copy">
           <h1 id="hero-title"><span class="speech" data-i18n="heroSpeech"></span> <span class="frame" data-i18n="heroFrame"></span></h1>
+        </div>
+        <div class="hero-foot">
           <p class="lede" data-i18n="heroLede"></p>
           <p class="actions">
             <a class="primary" href="#installer" data-i18n="heroInstall"></a>
             <a class="textlink" href="#essayer" data-i18n="heroTry"></a>
           </p>
         </div>
-        <p class="hud hero-hud" aria-hidden="true"><span data-i18n="noteWords"></span></p>
+        <p class="hud hero-hud"><span data-i18n="noteWords"></span></p>
       </section>
 
       <!-- With the 3D tape, a sticky stage over a long scroll; without it, the four steps one after the other. -->
@@ -87,22 +145,47 @@
         <p class="launch"><span class="who">Koe</span> <span data-i18n="launch"></span><span class="caret" aria-hidden="true"></span></p>
       </section>
 
+      <!-- The two sides of an idea, and the seats taped across the line between them. The words come from a real run. -->
+      <section class="council" id="conseil" aria-labelledby="council-title">
+        <div class="council-head">
+          <h2 id="council-title" data-i18n="councilTitle"></h2>
+          <p data-i18n="councilLine"></p>
+          <blockquote data-i18n="councilIdea"></blockquote>
+        </div>
+        <div class="side for">
+          <h3 data-i18n="councilFor"></h3>
+          <ul data-i18n-html="councilForHtml"></ul>
+        </div>
+        <div class="side against">
+          <h3 data-i18n="councilAgainst"></h3>
+          <ul data-i18n-html="councilAgainstHtml"></ul>
+        </div>
+        <dl class="seats" data-i18n-html="councilSeatsHtml"></dl>
+        <div class="council-end">
+          <h3 data-i18n="councilTestTitle"></h3>
+          <p class="council-test" data-i18n="councilTest"></p>
+          <p class="council-ask" data-i18n="councilAsk"></p>
+        </div>
+        <p class="council-note" data-i18n="councilNote"></p>
+      </section>
+
       <section class="try" id="essayer" aria-labelledby="try-title">
         <div class="try-head">
           <h2 id="try-title" data-i18n="tryTitle"></h2>
           <p class="hint" data-i18n="hint"></p>
         </div>
         <div class="try-box">
-          <div class="tape-slot" aria-hidden="true"></div>
-          <label for="note" data-i18n="noteLabel"></label>
-          <textarea id="note" rows="6" data-i18n-placeholder="notePlaceholder" spellcheck="true"></textarea>
-          <div class="try-actions">
-            <a class="primary" id="open" href="https://claude.ai/new" target="_blank" rel="noopener" data-i18n="openClaude"></a>
-            <button class="secondary" type="button" id="copy-note" data-i18n="copyOther"></button>
-            <button class="textlink" type="button" id="sample" data-i18n="useSample"></button>
+          <div class="page">
+            <label for="note" data-i18n="noteLabel"></label>
+            <textarea id="note" rows="6" data-i18n-placeholder="notePlaceholder" spellcheck="true"></textarea>
+            <div class="try-actions">
+              <a class="primary" id="open" href="https://claude.ai/new" target="_blank" rel="noopener" data-i18n="openClaude"></a>
+              <button class="secondary" type="button" id="copy-note" data-i18n="copyOther"></button>
+              <button class="textlink" type="button" id="sample" data-i18n="useSample"></button>
+            </div>
+            <p class="try-note" data-i18n="tryNote"></p>
+            <p class="status" id="try-status" aria-live="polite"></p>
           </div>
-          <p class="try-note" data-i18n="tryNote"></p>
-          <p class="status" id="try-status" aria-live="polite"></p>
         </div>
       </section>
 
@@ -155,9 +238,9 @@
     <footer class="foot">
       <div class="mark-scene">
         <div class="mark-slot" aria-hidden="true">
-          <svg class="mark-flat" viewBox="150 217 724 590"><path fill="currentColor" d="M292 432H732A80 80 0 0 1 732 592H292A80 80 0 0 1 292 432ZM502.76 368L471.29 313.49A192 192 0 0 0 169.25 273.72A64 64 0 0 0 169.25 364.23A64 64 0 0 0 259.76 364.23A64 64 0 0 1 353.74 368ZM521.24 656L552.71 710.51A192 192 0 0 0 854.75 750.28A64 64 0 0 0 854.75 659.77A64 64 0 0 0 764.24 659.77A64 64 0 0 1 670.26 656Z" /></svg>
-          <span class="mark-call c-tilde" data-i18n="markTilde"></span>
-          <span class="mark-call c-bar" data-i18n="markBar"></span>
+          <svg class="mark-flat" viewBox="150 217 724 590"><path fill="currentColor" d="M502.76 368L471.29 313.49A192 192 0 0 0 169.25 273.72A64 64 0 0 0 169.25 364.23A64 64 0 0 0 259.76 364.23A64 64 0 0 1 353.74 368ZM521.24 656L552.71 710.51A192 192 0 0 0 854.75 750.28A64 64 0 0 0 854.75 659.77A64 64 0 0 0 764.24 659.77A64 64 0 0 1 670.26 656Z" /><path class="mark-bar" d="M292 432H732A80 80 0 0 1 732 592H292A80 80 0 0 1 292 432Z" /></svg>
+          <span class="mark-call c-tilde"><span data-i18n="markTilde"></span></span>
+          <span class="mark-call c-bar"><span data-i18n="markBar"></span></span>
         </div>
         <div class="foot-say">
           <p class="statement" data-i18n="footStatement"></p>

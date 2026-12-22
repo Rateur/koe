@@ -14,10 +14,11 @@ Pull requests into `dev` are squash-merged, so the PR title becomes the commit m
 
 ## How the repository is laid out
 
-- `plugins/koe/` is the plugin, and the only folder users install: its manifest in `.claude-plugin/plugin.json`, its icon, the README the plugin directory shows, and the skill.
-- `plugins/koe/skills/koe/SKILL.md` is the skill, and the single source of its rules. `references/examples.md` next to it holds the before and after examples the skill reads when it needs them.
+- `plugins/koe/` is the plugin, and the only folder users install: its manifest in `.claude-plugin/plugin.json`, its icon, the README the plugin directory shows, the skill, and the agent its council launches.
+- `plugins/koe/skills/koe/SKILL.md` is the skill, and the single source of its rules. `references/examples.md` next to it holds the before and after examples the skill reads when it needs them, and `references/council.md` how the council runs.
+- `plugins/koe/agents/council-member.md` is one seat of the council. It can only read and search; the skill gives it its seat and its rules. It isn't in `koe.zip`, so `council.md` also says how to run the council without it.
 - `.claude-plugin/marketplace.json` makes the repository a plugin marketplace, so Claude and Claude Code can install Koe from its GitHub link. It points to `plugins/koe`, so the site's files and npm packages stay out of installs.
-- `index.html`, `src/main.ts` and `src/style.css` are the site, and `src/scene/` draws its 3D tape with Three.js. It imports `SKILL.md` at build time, so the text it copies for other chats is always the skill's. `vite.config.ts` fills the page with its French words at build time.
+- `index.html`, `src/main.ts` and `src/style.css` are the site, and `src/scene/` draws what is behind it: `voice.ts` the gradient, in plain WebGL, and `world.js` the 3D tape, with Three.js. It imports `SKILL.md` at build time, so the text it copies for other chats is always the skill's. `vite.config.ts` fills the page with its French words at build time.
 - `src/lib/prompt.ts` builds that text and the link that opens Claude. `src/lib/i18n.ts` holds the site's words in French and English, `src/lib/proof.ts` the blind test's figures from `evals/README.md`, and `src/lib/page.ts` builds the page's parts from both. `src/lib/skill.test.ts` checks the skill the way agents load it.
 - `.github/workflows/`: `ci.yml` checks every pull request, `site.yml` publishes the site from `main`, and `release.yml` drafts a release with `koe.zip` from a version tag.
 
