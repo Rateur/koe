@@ -2,6 +2,29 @@
 
 What changes in each version of Koe, written for the people who use it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-22
+
+### Added
+
+- The site has docs, in English at [koe.rateur.fr/docs](https://koe.rateur.fr/docs/) and in French at [koe.rateur.fr/fr/docs](https://koe.rateur.fr/fr/docs/): how to install Koe, dictate, call the council, what the prompt contains, privacy and troubleshooting. Ctrl K searches them.
+- Koe is open to contributions. A new section of the site says how to help: give the project a star, send a note Koe got wrong, share an idea, or take part in the code. Issues, Discussions and pull requests are open to everyone.
+- Going from the site to its docs and back, the voice closes on the logo, then opens the other page from it.
+
+### Changed
+
+- The README shows Koe at work: a short film, a real note with its prompt, a council, and how to contribute.
+- The site's install steps no longer split by plan, since Anthropic says plugins work on every plan. `koe.zip` is for accounts that can't add a marketplace.
+- On the site, spell check is off in the note's box, so a browser that checks spelling online has nothing to send.
+- The site has a new picture for shared links, in French and in English.
+
+### Fixed
+
+- `koe.zip` no longer has a field that claude.ai refuses in an upload (`argument-hint`, which only Claude Code reads).
+
+### Known limits
+
+- The fix for `koe.zip` follows Claude's documentation, and hasn't been tried on a real account. If claude.ai still refuses the file, [say so](https://github.com/Rateur/koe/issues/new/choose).
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
@@ -77,7 +100,8 @@ The first version.
 - From about 580 words, a note no longer fits in the link that opens Claude from the site, so Claude opens empty. The site copies your note first: paste it.
 - Installing from the Claude phone app hasn't been checked. Install from a computer, and Koe then works on your phone.
 
-[Unreleased]: https://github.com/Rateur/koe/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Rateur/koe/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Rateur/koe/releases/tag/v0.2.1
 [0.2.0]: https://github.com/Rateur/koe/releases/tag/v0.2.0
 [0.1.3]: https://github.com/Rateur/koe/releases/tag/v0.1.3
 [0.1.2]: https://github.com/Rateur/koe/releases/tag/v0.1.2
