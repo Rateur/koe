@@ -15,7 +15,7 @@
 Koe is a free skill for Claude. Talk through what you want for as long as you like, hesitations and corrections included, and Koe turns it into a structured prompt: the context first, then your material, the task, your requirements with their reasons, and the format you want. When the result depends on something only you know, it first asks up to three short questions you can answer out loud. It never carries out the request until you say so.
 
 > [!NOTE]
-> Koe is in early development. Version 0.1.0 turns a voice note into an XML prompt, asks up to three questions when something only you know is missing, flags the words dictation may have misheard and leaves placeholders for what you will paste. Watch the repository (Custom → Releases) to hear about new versions.
+> Koe is in early development. It turns a voice note into an XML prompt, asks up to three questions when something only you know is missing, flags the words dictation may have misheard and leaves placeholders for what you will paste. Watch the repository (Custom → Releases) to hear about new versions.
 
 ## Install
 
@@ -43,11 +43,11 @@ npx skills add Rateur/koe
 
 ### Without installing anything
 
-Dictate into the box on [koe.rateur.fr](https://koe.rateur.fr). It opens Claude with Koe's instructions and your note, or copies them for another chat.
+Dictate into the box on [koe.rateur.fr](https://koe.rateur.fr). It opens Claude with Koe's instructions and your note, or copies them for another chat. The council needs Koe installed.
 
 ## Use
 
-Start with "koe", or say "turn this into a prompt" ("transforme ça en prompt" in French), then talk. In Claude Code, type `/koe` and dictate with `/voice`. For example:
+Start with "koe", or say "turn this into a prompt" ("transforme ça en prompt" in French), then talk. In Claude Code, type `/koe` and dictate with `/voice` (it listens in English until you pick another language in `/config`). For example:
 
 - "koe: I have a phone interview with Decathlon on Thursday, help me get ready"
 - "turn this into a prompt: write back to Mrs Garnier about her late invoice, polite but firm"
@@ -55,6 +55,16 @@ Start with "koe", or say "turn this into a prompt" ("transforme ça en prompt" i
 - "koe, interview me: I'd like to organise a team offsite but nothing is decided yet"
 
 The prompt comes in one code block that copies in one tap, followed by a question: run it here, or copy it into a new chat or another AI? [references/examples.md](plugins/koe/skills/koe/references/examples.md) shows four notes and their prompts.
+
+### Ask the council
+
+Not sure about an idea? Say "koe council" and describe it. One agent argues for it, another argues against it, and three more look at it from the jobs that touch it most: architect, thinker, salesperson, user, treasurer, maker or guardian. None of them sees the others' answers or knows which way you lean. You get the reasons on each side, where they clash and what to test first. You decide, then Koe writes the prompt.
+
+- "koe council: I want to sell an app to football clubs for 15 euros a month"
+- "koe council, with a lawyer: I'd like to rent out my flat while I travel"
+- "koe council, quick: do I move the site to Next.js?" keeps only the two sides
+
+Each seat is a separate agent, so a council takes several minutes and uses much more of your plan than a prompt does. In a Claude chat without agents, one Claude plays every seat in turn, which is less independent. Every seat is the same model: the council shows you objections, it doesn't prove who is right.
 
 ## What Koe keeps, and what it adds
 
@@ -68,7 +78,7 @@ The rules follow [the prompting advice Anthropic publishes](https://platform.cla
 
 ## Privacy
 
-Koe is instructions only: it runs no script, makes no network request and collects nothing. The site has no cookies and no analytics, and your note only leaves the page when you open it in Claude or copy it.
+Koe is instructions only: it runs no script and collects nothing. The council's agents may search the web to check a fact, so details of your idea can end up in a search. The site has no cookies and no analytics, and your note only leaves the page when you open it in Claude or copy it.
 
 ## Contributing
 
