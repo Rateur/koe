@@ -40,6 +40,6 @@ Version 1 didn't help: it added rules the speaker never gave (checks, length lim
 ## Known limits
 
 - The notes were written by an agent, not dictated. Twelve notes run three times are enough to see a direction, not to measure a size.
-- The judge, the stand-in speaker and the answers are all Claude. The judge sees the hidden intent; the others don't.
+- The judge, the stand-in speaker and the answers are all Claude. The judges and the stand-in see the hidden intent; the Claudes that answer don't.
 - Between v1 and v2, the judge was told that a placeholder such as `[Paste the email here]` is for the speaker to fill and isn't a flaw.
 - The answering model was a current Claude. A weaker model, or an agent working for hours on a task, may gain more from a structured prompt; this wasn't measured.

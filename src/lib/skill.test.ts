@@ -18,6 +18,12 @@ describe('the koe skill', () => {
     expect(field('description').length).toBeLessThanOrEqual(1024)
   })
 
+  // Claude Code takes more fields, but claude.ai then refuses koe.zip: https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code
+  it('has only the fields claude.ai accepts in an upload', () => {
+    const fields = [...frontmatter.matchAll(/^([\w-]+):/gm)].map(([, name]) => name)
+    expect(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']).toEqual(expect.arrayContaining(fields))
+  })
+
   it('stays short enough to load in full', () => {
     expect(body.split('\n').length).toBeLessThan(500)
   })

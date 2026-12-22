@@ -1,0 +1,28 @@
+name: Feature idea
+description: Something Koe could do.
+labels: ["enhancement", "needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Check the [roadmap](https://github.com/Rateur/koe#roadmap) and the open issues first. Ideas outside the roadmap are decided case by case, so please don't start a pull request before I reply. If your idea is still vague, talk about it in [Discussions](https://github.com/Rateur/koe/discussions).
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you use it for?
+      description: The last time you missed it is a good example.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should Koe do?
+      description: A note you would dictate, and what you would like to get, says it best.
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Koe stays free and small
+      options:
+        - label: This needs no server, no account of its own and no tracking, and the skill stays instructions only.
+          required: true
+        - label: I understand the answer may be no.
+          required: true
