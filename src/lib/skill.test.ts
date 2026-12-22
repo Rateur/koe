@@ -37,6 +37,11 @@ describe('the koe skill', () => {
     expect(marketplace.plugins.map((p: { name: string }) => p.name)).toEqual(['koe'])
   })
 
+  // A seat judges an idea and reads the web while doing it: it must never be able to write, run or launch anything.
+  it('gives the council’s agents nothing but reading and searching', () => {
+    expect(read('plugins/koe/agents/council-member.md').match(/^tools: (.*)$/m)?.[1]).toBe('Read, Glob, Grep, WebSearch, WebFetch')
+  })
+
   // Claude Code copies the plugin folder into every install, and runs npm there when it finds a package.json.
   it('installs from a folder that holds only the plugin', () => {
     const marketplace = JSON.parse(read('.claude-plugin/marketplace.json'))

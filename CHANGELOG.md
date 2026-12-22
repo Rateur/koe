@@ -2,6 +2,17 @@
 
 What changes in each version of Koe, written for the people who use it. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The council: say "koe council" and one agent argues for your idea, another argues against it, and three more look at it from the jobs it touches, such as architect, thinker or salesperson. You get the reasons on each side and what to test first, you decide, and Koe writes the prompt. "Quick" keeps only the two sides, and you can name a job of your own.
+
+### Known limits
+
+- A council takes several minutes and uses much more of your plan than a prompt does, because each seat is a separate agent. Its agents may search the web, so details of your idea can end up in a search.
+- With `koe.zip` or `npx skills add`, the council uses the agents your app already has, or one Claude that plays every seat.
+
 ## [0.1.3] - 2026-11-23
 
 ### Fixed

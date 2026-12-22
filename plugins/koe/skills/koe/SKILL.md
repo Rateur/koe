@@ -1,6 +1,6 @@
 ---
 name: koe
-description: Turns a dictated voice note or a rambling request into a clear, structured XML prompt for Claude, following Anthropic's prompting guidance, and first asks a few short questions when the result depends on something only the speaker knows. Use when the user says "koe", "Koe:", "transforme ça en prompt", "fais-en un prompt", "fais-moi un prompt de cette note vocale", "turn this into a prompt" or "turn my voice note into a prompt". Not for requests the user wants carried out straight away.
+description: Turns a dictated voice note or a rambling request into a clear, structured XML prompt for Claude, following Anthropic's prompting guidance, and first asks a few short questions when the result depends on something only the speaker knows. Use when the user says "koe", "Koe:", "transforme ça en prompt", "fais-en un prompt", "fais-moi un prompt de cette note vocale", "turn this into a prompt" or "turn my voice note into a prompt". Also runs a council on an idea, with agents for it, agents against it and jobs such as architect, thinker or salesperson, when the user says "koe conseil", "réunis le conseil", "koe council" or "ask the council". Not for requests the user wants carried out straight away.
 argument-hint: [your voice note]
 license: MIT
 ---
@@ -56,5 +56,7 @@ Add a sentence to `<requirements>` only when the note calls for it:
 - The speaker hesitates between approaches: ask Claude for two to four distinct options with their trade-offs before it develops one.
 - The work is large, risky or hard to undo, such as changing code or sending something: ask Claude to propose a plan and wait for the speaker's go.
 - The answer rests on facts Claude could get wrong or that may have changed (figures, prices, laws, versions, news): ask Claude to say when it isn't sure and to check them with web search when it can.
+
+When the user asks for the council ("koe conseil", "réunis le conseil", "ask the council"), read [references/council.md](references/council.md) and follow it before writing the prompt.
 
 For before-and-after examples, read [references/examples.md](references/examples.md).

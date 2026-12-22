@@ -21,8 +21,10 @@ Start with "koe", or say "turn this into a prompt" ("transforme ça en prompt" i
 - "koe: checkout broke after the Next.js upgrade, Stripe throws an error, I want a plan before any change"
 - "koe, interview me: I'd like to organise a team offsite but nothing is decided yet"
 
+Not sure about an idea? Say "koe council" ("koe conseil" in French) and describe it. One agent argues for it, another against it, and three more look at it as an architect, a thinker, a salesperson or another job it touches. You decide, then Koe writes the prompt. Each seat is a separate agent, so a council takes several minutes and uses much more of your plan than a prompt does; "koe council, quick" keeps only the two sides.
+
 ## Privacy
 
-Koe is instructions only. It runs no script, makes no network request and collects nothing.
+Koe is instructions only. It runs no script and collects nothing. The council's agents may search the web to check a fact, so details of your idea can end up in a search.
 
 Site: https://koe.rateur.fr. Source and license (MIT): https://github.com/Rateur/koe.
