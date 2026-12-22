@@ -1,9 +1,9 @@
-// One persistent world: a strip of paper tape printed with the real monologue, a vermilion bar
+// One persistent world: a strip of paper tape printed with the real monologue, a bar in the voice's warm colours,
 // cut from Koe's mark, and the page it rests on. Every pose is a pure function of the story value T
 // (0 hero, 1..2 you talk, 2..3 Koe strikes, 3..4 Koe asks, 4..5 Claude gets the frame), so scrolling
 // back and forth always lands on the same frame.
 import * as THREE from 'three'
-import { buildPrint, buildLines, makeLive, makePatch, parseMonologue } from './text.js'
+import { buildPrint, buildLines, makePatch, parseMonologue } from './text.js'
 
 const W = 2.5 // tape width, world units
 const LIFT = 0.035 // the tape never quite touches the page, so it always casts a contact shadow
@@ -25,10 +25,10 @@ const hash = (n) => {
 }
 
 const COLORS = {
-  paper: new THREE.Color('#f8f6f1'),
-  ink: new THREE.Color('#1a1917'),
-  graphite: new THREE.Color('#5f5b54'),
-  shu: new THREE.Color('#d8432b'),
+  paper: new THREE.Color('#f8f5ef'),
+  ink: new THREE.Color('#0e1728'),
+  graphite: new THREE.Color('#566073'),
+  shu: new THREE.Color('#ec4a28'),
 }
 
 // The Koe mark (index.html), in its own SVG units.
@@ -40,6 +40,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 1.0
+  renderer.debug.checkShaderErrors = false // asking for errors makes the page wait for each shader
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.VSMShadowMap
   let dprCap = phone ? 1.5 : 2
@@ -50,7 +51,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
   camera.rotation.order = 'YXZ'
 
   // Light: one warm key from the upper left at 35°, a low hemisphere fill.
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xe2ded6, 2.3)
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xbfcbdc, 2.3)
   scene.add(hemi)
   const key = new THREE.DirectionalLight(0xfff7ee, 2.45)
   key.castShadow = true
@@ -68,7 +69,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(4000, 4000),
-    new THREE.ShadowMaterial({ color: 0x3b3027, opacity: 0.27 }),
+    new THREE.ShadowMaterial({ color: 0x030812, opacity: 0.5 }),
   )
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
@@ -76,17 +77,14 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
 
   // ---------- Print ----------
   const spans = parseMonologue(copy.monologue)
-  const questions = [...copy.questionsHtml.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1])
-  const print = buildPrint({ spans, facts: copy.facts, answer: copy.answer, questions, phone })
+  const print = buildPrint({ spans, facts: copy.facts, answer: copy.answer, phone })
   const upp = W / print.rowH // world units per atlas pixel
   const checkSpan = spans.find((s) => s.kind === 'check')
   const patch = makePatch(print, checkSpan ? checkSpan.text : '', copy.fixed)
-  const live = makeLive(phone)
 
   const texA = new THREE.CanvasTexture(print.canvas)
   const texPatch = new THREE.CanvasTexture(patch.canvas)
-  const texLive = new THREE.CanvasTexture(live.canvas)
-  for (const tex of [texA, texPatch, texLive]) {
+  for (const tex of [texA, texPatch]) {
     tex.colorSpace = THREE.NoColorSpace
     tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
     tex.generateMipmaps = true
@@ -136,12 +134,10 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     uAtlasA: { value: texA },
     uAtlasB: { value: texB },
     uPatch: { value: texPatch },
-    uLive: { value: texLive },
     uA: { value: new THREE.Vector4(print.rowLen, print.pad, print.atlasW, print.canvas.height) },
     uARowH: { value: print.rowH },
     uB: { value: new THREE.Vector4(64, 1, 1, 1) },
     uPatchSize: { value: new THREE.Vector2(patch.canvas.width, patch.canvas.height) },
-    uLiveSize: { value: new THREE.Vector2(live.canvas.width, live.canvas.height) },
     uPaper: { value: COLORS.paper },
     uInk: { value: COLORS.ink },
     uGraphite: { value: COLORS.graphite },
@@ -172,12 +168,10 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     uniform sampler2D uAtlasA;
     uniform sampler2D uAtlasB;
     uniform sampler2D uPatch;
-    uniform sampler2D uLive;
     uniform vec4 uA;
     uniform float uARowH;
     uniform vec4 uB;
     uniform vec2 uPatchSize;
-    uniform vec2 uLiveSize;
     uniform vec3 uPaper;
     uniform vec3 uInk;
     uniform vec3 uGraphite;
@@ -221,8 +215,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     vec4 sa = vec4(0.0);
     float vS = flag > 3.5 ? 0.5 + (vV - 0.5) * 1.9 : vV;
     if (mode < 0.5 && vS > 0.0 && vS < 1.0) sa = koeSampleA(vT, vS, bias);
-    else if (mode > 1.5 && mode < 2.5) sa = texture(uPatch, vec2(vT / uPatchSize.x, vV));
-    else if (mode > 2.5) sa = texture(uLive, vec2(vT / uLiveSize.x, vV));
+    else if (mode > 1.5) sa = texture(uPatch, vec2(vT / uPatchSize.x, vV));
     float ink = sa.r;
     float gra = sa.g;
     float ver = sa.b;
@@ -249,12 +242,10 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       ver = max(ver, tick * vFx.x);
     } else if (flag > 3.5) {
       // the curls of the mark: a round end
-      float d = vLocal * vB.x;
-      if (d < 0.5) {
-        float dx = (0.5 - d) * 2.0;
-        float dy = (vV - 0.5) * 2.0;
-        if (dx * dx + dy * dy > 1.0) discard;
-      }
+      float side = vFx.z * (vV - 0.5), t = vLocal * vB.x - 0.5, k = max(vFx.w, 0.001);
+      vec2 q = vec2((1.0 / k + side) * sin(k * t), (1.0 / k + side) * cos(k * t) - 1.0 / k);
+      if (t < 0.0 && dot(q, q) > 0.25) discard;
+      if ((1.0 - vLocal) * vB.x < 0.289 - 0.577 * side) discard;
     }
     if (vFx.y > 0.001) {
       float n = koeNoise(vec2(vT * 0.045, vV * 5.0)) * 0.7 + koeNoise(vec2(vT * 0.16, vV * 17.0)) * 0.3;
@@ -306,14 +297,14 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       'void main() {',
       `void main() {
         float kflag = floor((vKind + 0.01) / 4.0);
-        if (kflag > 3.5) { float d = vLocal * vB.x; if (d < 0.5) { float dx = (0.5 - d) * 2.0; float dy = (vV - 0.5) * 2.0; if (dx * dx + dy * dy > 1.0) discard; } }
+        if (kflag > 3.5) { float side = vFx.z * (vV - 0.5), t = vLocal * vB.x - 0.5, k = max(vFx.w, 0.001); vec2 q = vec2((1.0 / k + side) * sin(k * t), (1.0 / k + side) * cos(k * t) - 1.0 / k); if (t < 0.0 && dot(q, q) > 0.25) discard; if ((1.0 - vLocal) * vB.x < 0.289 - 0.577 * side) discard; }
         if (vFx.y > 0.001) { float n = koeNoise(vec2(vT * 0.045, vV * 5.0)) * 0.7 + koeNoise(vec2(vT * 0.16, vV * 17.0)) * 0.3; if (n < vFx.y * 1.05 - 0.02) discard; }`,
     )
   }
 
   // ---------- Pieces ----------
-  // mode: 0 atlas print, 1 blank, 2 patch, 3 live. flag: 0 plain, 1 prompt line, 2 noise, 3 answer, 4 curl.
-  const MODE = { atlas: 0, blank: 1, patch: 2, live: 3 }
+  // mode: 0 atlas print, 1 blank, 2 patch. flag: 0 plain, 1 prompt line, 2 noise, 3 answer, 4 curl.
+  const MODE = { atlas: 0, blank: 1, patch: 2 }
   const segLen = phone ? 0.62 : 0.36
 
   const main = [] // the monologue tape, in order
@@ -334,8 +325,6 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
   const checkPiece = main.find((p) => p.kind === 'check')
   const noises = main.filter((p) => p.kind === 'noise')
   const answer = { set: 'extra', kind: 'answer', t0: print.ansPiece.t0, t1: print.ansPiece.t1, len: (print.ansPiece.t1 - print.ansPiece.t0) * upp, mode: MODE.atlas, flag: 3 }
-  const tabs = print.tabs.map((tb, i) => ({ set: 'extra', kind: 'tab', i, t0: tb.t0, t1: tb.t1, len: (tb.t1 - tb.t0) * upp, mode: MODE.atlas, flag: 0 }))
-  const tryStrip = { set: 'extra', kind: 'try', t0: 0, t1: live.canvas.width, len: 40, mode: MODE.live, flag: 0, segs: 24 }
   const curls = [0, 1].map((i) => ({ set: 'extra', kind: 'curl', i, t0: 0, t1: 1, len: 10, mode: MODE.atlas, flag: 4, segs: phone ? 40 : 64, flipV: i === 1 }))
   let lines = [] // built in layout()
 
@@ -384,7 +373,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
   }
 
   function buildGeometry() {
-    allPieces = [...main, answer, ...tabs, tryStrip, ...curls, ...lines]
+    allPieces = [...main, answer, ...curls, ...lines]
     let nVerts = 0
     for (const p of allPieces) {
       p.knots = knotsFor(p)
@@ -482,6 +471,9 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
   })()
   const _bp = new THREE.Vector3()
   const _bt = new THREE.Vector3()
+  // Sampled once: asking the curve for every knot of the tape, every frame, is the slowest thing the hero could do.
+  const BB = 1024
+  const bbAt = Array.from({ length: BB + 1 }, (_, i) => [backbone.getPointAt(i / BB), backbone.getTangentAt(i / BB)])
   function backbonePoint(s, out, tan) {
     if (s < 0) {
       backbone.getPointAt(0, out)
@@ -492,8 +484,10 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       backbone.getTangentAt(1, tan)
       out.addScaledVector(tan, s - bbLen)
     } else {
-      backbone.getPointAt(s / bbLen, out)
-      backbone.getTangentAt(s / bbLen, tan)
+      const f = (s / bbLen) * BB
+      const i = Math.min(Math.floor(f), BB - 1)
+      out.lerpVectors(bbAt[i][0], bbAt[i + 1][0], f - i)
+      tan.lerpVectors(bbAt[i][1], bbAt[i + 1][1], f - i)
     }
   }
   // Writes position (o[0..2]) and normal (o[3..5]) for tape coordinate p on the coil.
@@ -650,8 +644,19 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     capsule.lineTo(-L / 2 + r, r)
     capsule.absarc(-L / 2 + r, 0, r, Math.PI / 2, (Math.PI * 3) / 2, false)
   }
-  const barGeo = new THREE.ExtrudeGeometry(capsule, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.018, bevelSegments: 4, curveSegments: 28 })
-  const bar = new THREE.Mesh(barGeo, new THREE.MeshStandardMaterial({ color: COLORS.shu, roughness: 0.6, metalness: 0 }))
+  const barGeo = new THREE.ExtrudeGeometry(capsule, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.018, bevelOffset: -0.018, bevelSegments: 4, curveSegments: 28 })
+  // the voice's colours, from warm to loud
+  const heat = ['#ffb27a', '#ff9152', '#ec4a28'].map((c) => new THREE.Color(c))
+  const barPos = barGeo.attributes.position
+  const barColors = new Float32Array(barPos.count * 3)
+  const _heat = new THREE.Color()
+  for (let i = 0; i < barPos.count; i++) {
+    const u = clamp01(barPos.getX(i) + 0.5) * 2
+    _heat.copy(heat[Math.min(1, Math.floor(u))]).lerp(heat[Math.min(1, Math.floor(u)) + 1], u - Math.min(1, Math.floor(u)))
+    _heat.toArray(barColors, i * 3)
+  }
+  barGeo.setAttribute('color', new THREE.BufferAttribute(barColors, 3))
+  const bar = new THREE.Mesh(barGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0 }))
   bar.castShadow = true
   bar.visible = false
   scene.add(bar)
@@ -682,7 +687,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
   const _sc = new THREE.Vector3()
 
   // ---------- Layout from the page ----------
-  const L = { vw: 1, vh: 1, k: 0.1, Hc: 200, Xc: 0, Zc: 0, sheet: null, lineRects: [], trySlot: null, markSlot: null, F: 100 }
+  const L = { vw: 1, vh: 1, k: 0.1, Hc: 200, Xc: 0, Zc: 0, sheet: null, lineRects: [], markSlot: null, F: 100 }
 
   function screenToWorld(sx, sy, out) {
     out[0] = L.Xc + (sx - L.vw / 2) * L.k
@@ -692,7 +697,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
   }
 
   // lines: [{ text, segs, rect: {x, y, w, h} relative to the sheet's top-left }]
-  function layout({ vw, vh, stripPx, stripFont, sheet, lines: rows, trySlot, markSlot, frameTop }) {
+  function layout({ vw, vh, stripPx, stripFont, sheet, lines: rows, markSlot, frameTop }) {
     L.vw = vw
     L.vh = vh
     L.k = W / stripPx
@@ -701,7 +706,6 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     L.Zc = Z0 - W / 2
     L.sheet = sheet
     L.F = frameTop
-    L.trySlot = trySlot
     L.markSlot = markSlot
     renderer.setSize(vw, vh, false)
     uniforms.uRes.value.set(vw * renderer.getPixelRatio(), vh * renderer.getPixelRatio())
@@ -755,13 +759,11 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       buildGeometry()
     }
     for (const ln of lines) ln.rect = rows[ln.row].rect
-    needs = true
   }
 
   // ---------- Per-frame pose ----------
   const o = new Float32Array(6)
   const ob = new Float32Array(6)
-  let needs = true
 
   function writePiece(p, poseFn, fx) {
     const pos = attrs.position.array
@@ -847,7 +849,6 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     }
   }
 
-  const FX0 = [0, 0, 0, 0]
   const fxBuf = [0, 0, 0, 0]
 
   // camera states
@@ -861,17 +862,23 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     if (name === 'hero') {
       c.tx = phone ? -15 : -25
       c.ty = 0
-      c.tz = phone ? 32 : -4
+      c.tz = phone ? -2 : 3
       c.dist = phone ? 285 : 150
       c.pitch = THREE.MathUtils.degToRad(phone ? 62 : 58)
       c.yaw = THREE.MathUtils.degToRad(phone ? -20 : 0)
+      // a phone on its side: a smaller tape, in the corner the words leave free
+      if (L.vh < 480 && L.vw > L.vh) {
+        c.tx = -58
+        c.tz = -14
+        c.dist = 210
+      }
     } else if (name === 'read' || name === 'strike') {
       const t = name === 'read' ? readHead(range(T, 1.0, 2.0)) : barT(T)
       const g = gOfT(t)
       c.tx = X0 + g + (phone ? 0 : 2)
-      c.ty = W / 2 + (phone ? 2.4 : 3.1)
+      c.ty = W / 2 + (phone ? 2 : 2.9)
       c.tz = Z0
-      c.dist = phone ? 76 : 64
+      c.dist = phone ? 58 : 44
       c.pitch = THREE.MathUtils.degToRad(phone ? 15 : 17)
     } else if (name === 'ask') {
       const A = askLayout()
@@ -889,7 +896,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     }
     return c
   }
-  // Stage 3 framing: the start of the tape low in the frame, the question tabs fed in on the right.
+  // Stage 3 framing: the start of the tape low in the frame, under the questions on the page.
   function askLayout() {
     const d = phone ? 122 : 94
     const Vh = 2 * Math.tan(THREE.MathUtils.degToRad(14)) * d
@@ -899,10 +906,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     const tapeZ = Z0 - W / 2
     const tx = X0 - (jx - 0.5) * Vw
     const tz = tapeZ - (jy - 0.5) * Vh
-    const rows = (phone ? [0.6, 0.67, 0.74] : [0.48, 0.56, 0.64]).map((y) => tapeZ - (jy - y) * Vh)
-    const slotX = tx + Vw / 2 + 2
-    const headX = tx + ((phone ? 0.05 : 0.53) - 0.5) * Vw
-    return { d, pitch: THREE.MathUtils.degToRad(phone ? 84 : 80), tx, tz, rows, slotX, reach: slotX - headX }
+    return { d, pitch: THREE.MathUtils.degToRad(phone ? 84 : 80), tx, tz }
   }
   function mixCam(a, b, t, out) {
     for (const k of ['tx', 'ty', 'tz', 'dist', 'pitch', 'yaw', 'fov']) out[k] = lerp(a[k], b[k], t)
@@ -942,7 +946,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     if (LIGHT_DIR.y < 0.35) LIGHT_DIR.y = 0.35
     LIGHT_DIR.normalize()
     _lt.copy(LIGHT_TOP).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw)
-    LIGHT_DIR.lerp(_lt, sstep((pitch - 0.38) / 0.4)).normalize()
+    LIGHT_DIR.lerp(_lt, sstep((pitch - 0.6) / 0.4)).normalize()
     key.target.position.set(c.tx, 0, c.tz)
     key.position.copy(key.target.position).addScaledVector(LIGHT_DIR, ext * 2 + 60)
     const sc = key.shadow.camera
@@ -964,16 +968,14 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
   }
 
   let lastPatchStep = -1
-  let lastLive = null
-  let liveDirtyAt = 0
 
   // ---------- The frame ----------
   // What the page draws on top of the tape: the facts' callouts, the word to check, the cut count,
-  // where the prompt's frame is (dockTop), whether the footer mark is on, and whether to draw again.
-  /** @returns {{ callouts: { i: number, x: number, y: number, on: number, d: number }[], check: { x: number, y: number, on: number } | null, struck: number, step: number, dockTop?: number, markOn?: boolean, again?: boolean, camera?: object }} */
+  // where the prompt's frame is (dockTop), and whether the footer mark is on.
+  /** @returns {{ callouts: { i: number, x: number, y: number, on: number, d: number }[], check: { x: number, y: number, on: number } | null, struck: number, cuts: number, dockTop?: number, markOn?: boolean }} */
   function frame(st) {
     const T = st.T
-    const out = { callouts: [], check: null, struck: 0, step: 0 }
+    const out = { callouts: [], check: null, struck: 0, cuts: noises.length }
     if (!attrs) return out
 
     // --- main tape state ---
@@ -1006,6 +1008,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       }
     }
     const lie = ease(range(T, 3.0, 3.16)) // standing -> lying flat
+    ground.material.opacity = 0.5 * Math.max(1 - sstep((T - 0.7) / 0.2), lie)
     const taut = T >= 4.0
     const swapped = T >= 4.34
     const spliceK = ease(range(T, 3.46, 3.68))
@@ -1043,7 +1046,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       }
       const pre = fullBefore.get(p)
       writePiece(p, (a, oo) => {
-        const gl = detached > 0 ? pre + a * p.len : p.g0 + a * p.eff
+        const gl = detached > 0 ? pre + a * p.len : p.g0 + a * (p.eff + 0.04)
         // hero coil
         heroPose(gl - S.feed + (p.kind === 'tail' ? 0 : 0), ob)
         // reading wave, standing then lying
@@ -1116,27 +1119,6 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       }, fx)
     }
 
-    // --- the three questions: short tabs of Linear Mono fed out of the slot, then taken back ---
-    tabs.forEach((tb, i) => {
-      const fin = ease(range(T, 3.12 + i * 0.09, 3.26 + i * 0.09))
-      const back = ease(range(T, 3.76 + (2 - i) * 0.04, 3.9 + (2 - i) * 0.04))
-      const f = fin * (1 - back)
-      if (f <= 0.001) return hidePiece(tb)
-      const A = askLayout()
-      const slotX = A.slotX
-      const rowZ = A.rows[i]
-      const out = Math.min(tb.len, A.reach) * f
-      writePiece(tb, (a, oo) => {
-        oo[0] = slotX - out + a * tb.len
-        oo[1] = LIFT + 0.09 + 0.01 * i
-        oo[2] = rowZ
-        oo[3] = 0
-        oo[4] = 1
-        oo[5] = 0
-        return W
-      }, FX0)
-    })
-
     // --- prompt lines: cut from the taut tape and laid into the frame ---
     let dockTop = L.F
     if (L.sheet) dockTop = Math.min(L.sheet.docTop - st.scrollY, L.F)
@@ -1150,7 +1132,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       const fx = fxBuf
       fx[0] = reduced ? (T >= 4.9 ? 1 : 0) : wipe
       fx[1] = 0
-      fx[2] = Math.sin(k * Math.PI) * 0.7
+      fx[2] = sstep(k * 1.6)
       const sheetLeft = L.sheet ? L.sheet.left : 0
       const x0 = sheetLeft + ln.rect.x
       const y0 = dockTop + ln.rect.y + ln.rect.h / 2
@@ -1161,53 +1143,16 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
         const sx = X0 + ln.c0 + a * ln.len
         const fxw = fa[0] + a * flen
         const arc = Math.sin(k * Math.PI)
-        oo[0] = lerp(sx, fxw, k)
+        // sideways first, then up: a line never crosses the title on its way to the frame
+        oo[0] = lerp(sx, fxw, 1 - (1 - k) ** 2.6)
         oo[1] = LIFT + k * 0.16 + arc * (1.2 + j * 0.015) + Math.sin(a * 6 + j) * arc * 0.25
-        oo[2] = lerp(L.Zc, fa[2], k)
+        oo[2] = lerp(L.Zc, fa[2], k ** 2.2)
         oo[3] = 0
         oo[4] = 1
         oo[5] = 0
         return W
       }, fx)
     })
-
-    // --- try strip (desktop): a blank length that prints what you type ---
-    if (L.trySlot && st.tryK > 0.001 && !phone) {
-      const r = L.trySlot
-      const top = r.docTop - st.scrollY
-      const a0 = screenToWorld(r.left, top + r.h / 2, [0, 0, 0])
-      const len = r.w * L.k
-      const wT = r.h * L.k
-      tryStrip.len = len
-      const k = st.tryK
-      const fx = fxBuf
-      fx[0] = 0
-      fx[1] = 0
-      fx[2] = 0
-      fx[3] = len
-      writePiece(tryStrip, (a, oo) => {
-        oo[0] = a0[0] + a * len + (1 - k) * (len + L.vw * L.k * 0.3)
-        oo[1] = LIFT + 0.12
-        oo[2] = a0[2]
-        oo[3] = 0
-        oo[4] = 1
-        oo[5] = 0
-        return wT
-      }, fx)
-      const lenPx = (len / wT) * live.rowH
-      const aT = attrs.aT.array
-      for (let i = 0; i < tryStrip.knots.length; i++) for (let j = 0; j < 3; j++) aT[tryStrip.v0 + i * 3 + j] = tryStrip.knots[i].a * lenPx
-      attrs.aT.needsUpdate = true
-      const now = performance.now()
-      if (st.tryText !== lastLive || lenPx !== L.liveLen) out.again = true
-      if ((st.tryText !== lastLive || lenPx !== L.liveLen) && now - liveDirtyAt > 100) {
-        lastLive = st.tryText
-        L.liveLen = lenPx
-        liveDirtyAt = now
-        live.draw(st.tryText || '', lenPx)
-        texLive.needsUpdate = true
-      }
-    } else hidePiece(tryStrip)
 
     // --- the mark, in the footer: two curls of tape and the bar settle into Koe's logo ---
     let barPose = null
@@ -1223,9 +1168,10 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
         // centerline: arc of radius 128 around c, from the cut by the bar (-24°) to the round end (-135° + cap)
         const cx = i === 0 ? MARK.c1[0] : MARK.c2[0]
         const cy = i === 0 ? MARK.c1[1] : MARK.c2[1]
-        const aCut = THREE.MathUtils.degToRad(-24) + (i ? Math.PI : 0)
-        const arcLen = MARK.r * THREE.MathUtils.degToRad(111) + MARK.stroke / 2
-        const cut = toWorld(cx + MARK.r * Math.cos(aCut), cy + MARK.r * Math.sin(aCut))
+        const aCut = THREE.MathUtils.degToRad(-30) + (i ? Math.PI : 0)
+        const tail = 63 // straight, from there to the long point
+        const arcLen = MARK.r * THREE.MathUtils.degToRad(105) + MARK.stroke / 2 + tail
+        const cut = toWorld(cx + MARK.r * Math.cos(aCut) - tail * Math.sin(aCut), cy + MARK.r * Math.sin(aCut) + tail * Math.cos(aCut))
         const curv = -1 / (MARK.r * s) // turning towards the round end
         const h0 = aCut - Math.PI / 2 // heading at the cut, pointing along the arc towards the round end
         const lenW = arcLen * s
@@ -1235,8 +1181,8 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
         const fx = fxBuf
         fx[0] = 0
         fx[1] = reduced ? 0 : 1 - k1
-        fx[2] = 0
-        fx[3] = 0
+        fx[2] = i ? -1 : 1
+        fx[3] = k2
         // aB.x holds the length in widths, for the round end; the print is the raw start of the note
         const ab = attrs.aB.array
         const aTa = attrs.aT.array
@@ -1252,17 +1198,20 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
         attrs.aB.needsUpdate = true
         attrs.aT.needsUpdate = true
         writePiece(cp, (a, oo) => {
-          const sArc = (1 - a) * lenW // from the cut end
+          const run = (1 - a) * lenW // from the cut end
+          const sArc = Math.max(0, run - tail * s)
           const hx = Math.cos(h0)
           const hz = Math.sin(h0)
+          const bx = cut[0] + hx * Math.min(run, tail * s)
+          const bz = cut[2] + hz * Math.min(run, tail * s)
           let x
           let z
           if (Math.abs(kc) < 1e-5) {
-            x = cut[0] + hx * sArc
-            z = cut[2] + hz * sArc
+            x = bx + hx * sArc
+            z = bz + hz * sArc
           } else {
-            x = cut[0] + (Math.sin(h0 + kc * sArc) - Math.sin(h0)) / kc
-            z = cut[2] - (Math.cos(h0 + kc * sArc) - Math.cos(h0)) / kc
+            x = bx + (Math.sin(h0 + kc * sArc) - Math.sin(h0)) / kc
+            z = bz - (Math.cos(h0 + kc * sArc) - Math.cos(h0)) / kc
           }
           oo[0] = x
           oo[1] = LIFT + drop + wC * (0.03 + 0.2 * (1 - a) ** 3)
@@ -1282,7 +1231,7 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     } else curls.forEach(hidePiece)
 
     // --- bar in stage 2: a vermilion proofreader's stroke riding along the standing tape ---
-    if (!barPose && T > 1.98 && T < 3.12) {
+    if (!barPose && T > 1.9 && T < 3.12) {
       const tb = Math.min(tBar, barFrom)
       const gb = gOfT(tb)
       readPose(gb, o, false)
@@ -1290,14 +1239,14 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       let pressing = 0
       const m = print.rowH * 0.4
       for (const n of noises) pressing = Math.max(pressing, sstep((tb - n.t0 + m) / m) * (1 - sstep((tb - n.t1) / m)))
-      const enter = ease(range(T, 1.98, 2.07))
       const leave = ease(range(T, 2.95, 3.1))
+      const come = 1 - ease(range(T, 1.9, 2.06)) // it flies in from above the end of the note
       const gap = lerp(0.5, 0.06, pressing)
       const hover = W + LIFT + 0.7
       const press = W / 2 + LIFT - W * 0.025
       barPose = {
-        x: o[0] + o[3] * gap + (1 - enter) * 26 - leave * 18,
-        y: lerp(hover, press, pressing) + (1 - enter) * 14 + leave * 22,
+        x: o[0] + o[3] * gap - leave * 48 + come * 12,
+        y: lerp(hover, press, pressing) + leave * 2 + come * 16,
         z: o[2] + o[5] * gap,
         len: 2.7,
         thick: 2.7 * (160 / 600),
@@ -1366,8 +1315,8 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     else if (T < 3.0) c = camPreset('strike', 2.95, cam)
     else if (T < 4.0) c = mixCam(camPreset('strike', 2.95, camA), camPreset('ask', T, camB), ease(range(T, 3.0, 3.22)), cam)
     else c = mixCam(camPreset('ask', 4, camA), camPreset('top', T, camB), ease(range(T, 4.0, 4.3)), cam)
-    if (st.footK > 0.001 || (st.tryK > 0.001 && T >= 4.9)) c = camPreset('top', T, cam)
-    applyCamera(c, T < 0.6 && !phone ? st.pointer : null)
+    if (st.footK > 0.001) c = camPreset('top', T, cam)
+    applyCamera(c, T < 0.6 && !phone && !reduced ? st.pointer : null)
 
     // depth of field band while reading
     uniforms.uFocus.value = reduced ? 0 : ease(range(T, 0.7, 1.05)) * (1 - ease(range(T, 2.95, 3.1)))
@@ -1396,8 +1345,6 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
       const [sx, sy] = project(o[0], o[1] - W / 2 - 0.05, o[2])
       out.check = { x: sx, y: sy, on: clamp01((checkK - 0.6) / 0.2) * (1 - ease(range(T, 2.96, 3.02))) }
     }
-    out.camera = c
-    needs = true
     return out
   }
 
@@ -1412,28 +1359,18 @@ export async function createWorld({ canvas, copy, phone, reduced }) {
     uniforms.uRes.value.set(L.vw * renderer.getPixelRatio(), L.vh * renderer.getPixelRatio())
   }
 
-  async function warm() {
-    if (renderer.compileAsync) await renderer.compileAsync(scene, camera)
+  // Everything the first picture needs, built before it shows. The shadows' shaders only come with a real picture, which
+  // stops the page for a moment: "still" settles when nothing is moving on screen.
+  async function warm(still) {
+    await renderer.compileAsync(scene, camera)
+    await still
+    render()
+    const gl = renderer.getContext()
+    const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    gl.flush()
+    while (gl.clientWaitSync(done, 0, 0) === gl.TIMEOUT_EXPIRED) await new Promise((resolve) => setTimeout(resolve, 16))
+    gl.deleteSync(done)
   }
 
-  function dispose() {
-    geo?.dispose()
-    tapeMat.dispose()
-    depthMat.dispose()
-    for (const t of [texA, texB, texPatch, texLive, grain]) t.dispose()
-    barGeo.dispose()
-    flakeGeo.dispose()
-    flakeMat.dispose()
-    renderer.dispose()
-  }
-
-  return {
-    layout, frame, render, setDpr, warm, dispose, renderer,
-    get needs() { return needs },
-    words: plainWords(copy.monologue),
-  }
-}
-
-function plainWords(src) {
-  return src.replace(/~~|\?\?/g, '').split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length
+  return { layout, frame, render, setDpr, warm }
 }

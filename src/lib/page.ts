@@ -50,7 +50,8 @@ export function parts(lang: Lang): Record<Part, string> {
   const r = rerun
 
   // The 36 blind runs, punched in a strip of tape: a hole for a win, a dash for a tie, a ring for a loss.
-  const holes = (kind: string, count: number) => `<i class="h ${kind}"></i>`.repeat(count)
+  let punched = 0
+  const holes = (kind: string, count: number) => Array.from({ length: count }, () => `<i class="h ${kind}" style="--i:${punched++}"></i>`).join('')
   const duels = `<div class="tape" role="img" aria-label="${escapeHtml(s('duelsLabel'))}" style="--all:${r.koe + r.ties + r.raw};--most:${Math.max(r.koe, r.ties, r.raw)}">
     <div class="seg" style="--n:${r.koe}"><p class="ask" style="--k:${r.koeAsked}"><span>${escapeHtml(s('koeAskedWon'))}</span></p><div class="holes">${holes('win', r.koe)}</div><p class="seg-name">${s('koeWinsHtml')}</p></div>
     <div class="seg" style="--n:${r.ties}"><div class="holes">${holes('tie', r.ties)}</div><p class="seg-name">${s('tiesHtml')}</p></div>

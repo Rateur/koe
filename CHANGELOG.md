@@ -8,6 +8,16 @@ What changes in each version of Koe, written for the people who use it. The form
 
 - The council: say "koe council" and one agent argues for your idea, another argues against it, and three more look at it from the jobs it touches, such as architect, thinker or salesperson. You get the reasons on each side and what to test first, you decide, and Koe writes the prompt. "Quick" keeps only the two sides, and you can name a job of your own.
 
+### Changed
+
+- The site has one living background from top to bottom: a grainy gradient where every wave is a word of the dictated note. The waves leave the logo when the page opens, flatten into straight lines as Koe strikes out the noise, split into a warm and a cold side for the council, answer what you write in the box, and go back into the logo at the end. One button stops everything that moves by itself.
+- A new section of the site shows a council at work.
+
+### Fixed
+
+- On the site, the links at the top of the page (logo, Install, the other language) work with a mouse and with a finger.
+- On the site, the example prompt no longer says something the note doesn't.
+
 ### Known limits
 
 - A council takes several minutes and uses much more of your plan than a prompt does, because each seat is a separate agent. Its agents may search the web, so details of your idea can end up in a search.
